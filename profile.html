@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODGYM - My Profile</title>
+    <link rel="stylesheet" href="profile.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div>
+                <div class="logo">
+                    <div class="logo-box"></div>
+                    <div class="logo-text">MOD<span>GYM</span></div>
+                </div>
+
+                <nav class="nav-menu">
+                   <a href="homepage.html" class="nav-item">
+                     <i data-lucide="home" width="20" height="20"></i>
+                     <span>Feed</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="clipboard-list" width="20" height="20"></i>
+                        <span>Workout Note</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="message-circle" width="20" height="20"></i>
+                        <span>Chat</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="map" width="20" height="20"></i>
+                        <span>Gym Map</span>
+                    </a>
+                    <a href="profile.html" class="nav-item active">
+                        <i data-lucide="user-circle-2" width="20" height="20"></i>
+                        <span>My Profile</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item">
+                    <i data-lucide="log-out" width="20" height="20"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- Profile Header & Stats -->
+            <section class="card">
+                <div class="cover-banner"></div>
+
+                <div class="profile-body">
+                    <div class="profile-top-row">
+                        <div class="profile-identity">
+                            <div class="avatar-wrapper">
+                                <div class="avatar-circle">
+                                    <img id="profileAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" alt="Profile">
+                                </div>
+                                <span class="online-dot"></span>
+                            </div>
+
+                            <div class="user-details">
+                                <h1 id="profileDisplayName">lavidchawan</h1>
+                                <p id="profileNameTag" class="nametag">@chawan</p>
+                                <div class="user-meta">
+                                    <span class="meta-item">
+                                        <i data-lucide="map-pin" width="14" height="14"></i>
+                                        <span id="profileLocation">Bangkok, TH</span>
+                                    </span>
+                                    <span class="meta-item">
+                                        <i data-lucide="mail" width="14" height="14"></i>
+                                        <span>chang.fit@gmail.com</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnEditProfile" class="btn-edit-profile">
+                            <i data-lucide="pencil" width="16" height="16"></i>
+                            <span>Edit Profile</span>
+                        </button>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- 4 Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">342</div>
+                            <div class="stat-label">TOTAL WORKOUTS</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">12<span class="stat-unit">D</span></div>
+                            <div class="stat-label">CURRENT STREAK</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value"><span id="profileWeight">80</span><span class="stat-unit">KG</span></div>
+                            <div class="stat-label">Weight (kg)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="profileHeight" class="stat-value">200</div>
+                            <div class="stat-label">Height (cm)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Grid -->
+            <div class="bottom-grid">
+                <!-- My Posts -->
+                <section class="card section-card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <i data-lucide="image" width="20" height="20" class="icon-orange"></i>
+                            <span>My Posts</span>
+                        </div>
+                        <button type="button" class="btn-view-all">View All</button>
+                    </div>
+
+                    <div class="empty-posts-box">
+                        You haven't posted anything yet.
+                    </div>
+                </section>
+
+                <!-- Workout Activity -->
+                <section class="card section-card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <i data-lucide="flame" width="20" height="20" class="icon-orange"></i>
+                            <span>Workout Activity</span>
+                        </div>
+                        <select class="year-select">
+                            <option>2026</option>
+                            <option>2025</option>
+                        </select>
+                    </div>
+
+                    <div class="month-tabs">
+                        <button type="button" class="month-btn">Jan</button>
+                        <button type="button" class="month-btn">Feb</button>
+                        <button type="button" class="month-btn">Mar</button>
+                        <button type="button" class="month-btn">Apr</button>
+                        <button type="button" class="month-btn active">May</button>
+                        <button type="button" class="month-btn">Jun</button>
+                    </div>
+
+                    <div id="heatmapGrid" class="heatmap-container"></div>
+
+                    <div class="heatmap-legend">
+                        <span>Low</span>
+                        <span class="legend-box" style="background:#262628;"></span>
+                        <span class="legend-box level-1"></span>
+                        <span class="legend-box level-2"></span>
+                        <span class="legend-box level-3"></span>
+                        <span>Best</span>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL: EDIT YOUR PROFILE -->
+    <div id="editProfileModal" class="modal-backdrop">
+        <div class="edit-card">
+            <div class="edit-header">
+                <h2>Edit your profile</h2>
+                <button type="button" id="closeModalBtn" class="close-btn" title="Close">
+                    <i data-lucide="x" width="20" height="20"></i>
+                </button>
+            </div>
+
+            <form id="editProfileForm">
+                <div class="edit-grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="inputDisplayName">Display Name</label>
+                            <input type="text" id="inputDisplayName" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputNameTag">NameTag</label>
+                            <input type="text" id="inputNameTag" class="form-control" required>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="inputWeight">Weight (kg)</label>
+                                <input type="number" id="inputWeight" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="inputHeight">Height (cm)</label>
+                                <input type="number" id="inputHeight" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="inputLocation">Location</label>
+                            <input type="text" id="inputLocation" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="preview-column">
+                        <span class="preview-label">Preview</span>
+
+                        <div class="preview-avatar-box" onclick="document.getElementById('avatarFileInput').click()">
+                            <div class="preview-avatar-circle">
+                                <img id="previewAvatar" src="" alt="Preview">
+                            </div>
+                            <div class="edit-badge">
+                                <i data-lucide="pencil" width="14" height="14"></i>
+                            </div>
+                            <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+                        </div>
+
+                        <div id="previewDisplayName" class="preview-name">lavidchawan</div>
+                        <div id="previewNameTag" class="preview-tag">@chawan</div>
+                    </div>
+                </div>
+
+                <div class="edit-footer">
+                    <span id="lastUpdateLabel" class="last-update">Last update : Nov 10, 2026</span>
+                    <div class="action-buttons">
+                        <button type="button" id="cancelModalBtn" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="profile.js"></script>
+</body>
+</html>

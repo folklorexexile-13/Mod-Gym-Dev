@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODGYM - Edit Profile</title>
+    <link rel="stylesheet" href="profile.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="edit-page-wrapper">
+        <div class="edit-card">
+            
+            <!-- Header -->
+            <div class="edit-header">
+                <h2>Edit your profile</h2>
+                <a href="profile.html" class="close-btn" title="Close">
+                    <i data-lucide="x" width="20" height="20"></i>
+                </a>
+            </div>
+
+            <!-- Form & Preview Grid -->
+            <form id="editProfileForm">
+                <div class="edit-grid">
+                    
+                    <!-- Left: Inputs -->
+                    <div>
+                        <div class="form-group">
+                            <label for="inputDisplayName">Display Name</label>
+                            <input type="text" id="inputDisplayName" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputNameTag">NameTag</label>
+                            <input type="text" id="inputNameTag" class="form-control" required>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="inputWeight">Weight (kg)</label>
+                                <input type="number" id="inputWeight" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="inputHeight">Height (cm)</label>
+                                <input type="number" id="inputHeight" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="inputLocation">Location</label>
+                            <input type="text" id="inputLocation" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Preview -->
+                    <div class="preview-column">
+                        <span class="preview-label">Preview</span>
+
+                        <div class="preview-avatar-box" onclick="document.getElementById('avatarFileInput').click()">
+                            <div class="preview-avatar-circle">
+                                <img id="previewAvatar" src="" alt="Preview">
+                                <div class="avatar-tint"></div>
+                            </div>
+                            <div class="edit-badge">
+                                <i data-lucide="pencil" width="14" height="14"></i>
+                            </div>
+                            <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+                        </div>
+
+                        <div id="previewDisplayName" class="preview-name">lavidchawan</div>
+                        <div id="previewNameTag" class="preview-tag">@chawan</div>
+                    </div>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="edit-footer">
+                    <span id="lastUpdateLabel" class="last-update">Last update : Nov 10, 2026</span>
+                    
+                    <div class="action-buttons">
+                        <a href="profile.html" class="btn-cancel">Cancel</a>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script src="edit-profile.js"></script>
+</body>
+</html>
