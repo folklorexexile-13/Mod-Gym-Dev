@@ -10,49 +10,7 @@ const currentUser = {
 };
 
 // Mock Data ให้ตรงตามหน้า Figma เพื่อทดสอบ UI ได้ทันที
-let postsState = [
-  {
-    id: 1,
-    authorName: "folklorexexile",
-    nametag: "@folklorexexile",
-    timeAgo: "2 hours ago",
-    content: "วันนี้ Deadlift ไป 2 ตัน คับบบ ชิวว! 🏋️🔥",
-    image: null,
-    tagGym: "",
-    routine: "",
-    likes: 24,
-    isLiked: false,
-    comments: [
-      { author: "CEO Mamypoko", text: "เก่งมากครับน้องช้าง! 💪" },
-    ],
-  },
-  {
-    id: 2,
-    authorName: "CEO Mamypoko",
-    nametag: "@Mamypoko",
-    timeAgo: "5 hours ago",
-    content: "บางมดมียิมไหมคับบ",
-    image: null,
-    tagGym: "",
-    routine: "",
-    likes: 12,
-    isLiked: true,
-    comments: [],
-  },
-  {
-    id: 3,
-    authorName: "CHIHUAHUA",
-    nametag: "@CHIHUAHUA",
-    timeAgo: "1 day ago",
-    content: "เล่นขา ดีกว่าเล่นยานะ 🦵💀",
-    image: null,
-    tagGym: "",
-    routine: "",
-    likes: 45,
-    isLiked: false,
-    comments: [],
-  },
-];
+let postsState = [];
 
 let friendsState = [
   { id: 2, name: "CEO Mamypoko", status: "ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว", online: false },
@@ -193,32 +151,47 @@ function renderDraftPreview() {
 }
 
 // ==================== API HOOKS (เชื่อม Backend ตรงนี้) ====================
-async function handleCreatePost(content, photoFile, gymTag, routine) {
-  // TODO (Backend): ส่ง FormData ไปที่ `${API_BASE_URL}/posts.php` หรือ `/api/posts`
-  // const formData = new FormData();
-  // formData.append("content", content);
-  // if (photoFile) formData.append("photo", photoFile);
-  // formData.append("tag_gym", gymTag);
-  // formData.append("routine", routine);
-  // await fetch(`${API_BASE_URL}/posts`, { method: "POST", body: formData });
-
-  const newPost = {
-    id: Date.now(),
-    authorName: currentUser.displayName,
-    nametag: currentUser.nametag,
-    timeAgo: "Just now",
-    content,
-    image: draftPhotoUrl,
-    tagGym: gymTag,
-    routine,
-    likes: 0,
-    isLiked: false,
-    comments: [],
-  };
-
-  postsState.unshift(newPost);
-  renderPosts(getFilteredPosts());
+// Load real posts from MySQL on page startup
+async function loadPosts() {
+  try {
+    const res = await fetch("api/posts.php");
+    const data = await res.json();
+    postsState = data.map((p) => ({
+      id: Number(p.id),
+      authorName: p.authorName,
+      nametag: p.nametag,
+      timeAgo: p.created_at,
+      content: p.content,
+      image: p.image_url,
+      tagGym: p.tag_gym || "",
+      routine: p.routine || "",
+      likes: Number(p.likes) || 0,
+      isLiked: false,
+      comments: [],
+    }));
+    renderPosts(getFilteredPosts());
+  } catch (err) {
+    console.error("โหลดโพสต์ไม่สำเร็จ:", err);
+  }
 }
+
+// Save a new post to MySQL
+async function handleCreatePost(content, photoFile, gymTag, routine) {
+  const formData = new FormData();
+  formData.append("user_id", currentUser.id);
+  formData.append("content", content);
+  formData.append("tag_gym", gymTag);
+  formData.append("routine", routine);
+  if (photoFile) formData.append("photo", photoFile);
+
+  await fetch("api/posts.php", {
+    method: "POST",
+    body: formData,
+  });
+
+  await loadPosts(); // Refresh feed from database
+}
+
 
 async function handleToggleLike(postId) {
   // TODO (Backend): เรียก POST `${API_BASE_URL}/likes` ส่ง { post_id: postId }
@@ -357,5 +330,6 @@ function escapeHTML(str) {
   return div.innerHTML;
 }
 // ==================== INIT ====================
+// ==================== INIT ====================
 renderFriends(friendsState);
-renderPosts(postsState);
+loadPosts(); // เปลี่ยนจากเดิมที่เขียนว่า renderPosts(postsState);
