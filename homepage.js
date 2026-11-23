@@ -1,15 +1,13 @@
-// ==================== CONFIG & STATE ====================
-// เปลี่ยน URL นี้เมื่อเชื่อม Backend จริงบน XAMPP / Node.js
+
 const API_BASE_URL = "http://localhost/modgym/api";
 
-// ข้อมูลผู้ใช้ที่ล็อกอินอยู่ (ภายหลังดึงจาก Session / localStorage)
 const currentUser = {
   id: 1,
   displayName: "folklorexexile",
   nametag: "@folklorexexile",
 };
 
-// Mock Data ให้ตรงตามหน้า Figma เพื่อทดสอบ UI ได้ทันที
+
 let postsState = [];
 
 let friendsState = [
@@ -18,7 +16,6 @@ let friendsState = [
   { id: 3, name: "CHIHUAHUA", status: "ใช้งานล่าสุดเมื่อ 2 นาที", online: false },
 ];
 
-// เก็บค่าไฟล์รูป/Tag ชั่วคราวตอนสร้างโพสต์
 let draftPhotoUrl = null;
 let draftGymTag = "";
 let draftRoutine = "";
@@ -194,7 +191,7 @@ async function handleCreatePost(content, photoFile, gymTag, routine) {
 
 
 async function handleToggleLike(postId) {
-  // TODO (Backend): เรียก POST `${API_BASE_URL}/likes` ส่ง { post_id: postId }
+
   const target = postsState.find((p) => p.id === postId);
   if (!target) return;
 
@@ -204,7 +201,7 @@ async function handleToggleLike(postId) {
 }
 
 async function handleAddComment(postId, text) {
-  // TODO (Backend): เรียก POST `${API_BASE_URL}/comments` ส่ง { post_id: postId, text }
+  
   const target = postsState.find((p) => p.id === postId);
   if (!target) return;
 
@@ -224,18 +221,18 @@ function getFilteredPosts() {
 }
 
 // ==================== EVENT LISTENERS ====================
-// 1. Search แบบ Real-time
+
 searchInput.addEventListener("input", () => {
   renderPosts(getFilteredPosts());
 });
 
-// 2. ขยายความสูง Textarea อัตโนมัติขณะพิมพ์
+
 postInput.addEventListener("input", () => {
   postInput.style.height = "auto";
   postInput.style.height = postInput.scrollHeight + "px";
 });
 
-// 3. อัปโหลดรูปภาพตัวอย่าง
+
 photoUpload.addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -243,7 +240,7 @@ photoUpload.addEventListener("change", (e) => {
   renderDraftPreview();
 });
 
-// 4. ปุ่ม Tag Gym & Routine
+
 tagGymBtn.addEventListener("click", () => {
   const gym = prompt("ระบุชื่อยิม / Gym Vibe (เช่น KMUTT Gym, Leg Day):", draftGymTag);
   if (gym !== null) {
@@ -260,7 +257,6 @@ routineBtn.addEventListener("click", () => {
   }
 });
 
-// 5. ส่งฟอร์มสร้างโพสต์
 createPostForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const content = postInput.value.trim();
@@ -268,7 +264,7 @@ createPostForm.addEventListener("submit", async (e) => {
 
   await handleCreatePost(content, photoUpload.files[0], draftGymTag, draftRoutine);
 
-  // รีเซ็ตฟอร์ม
+
   postInput.value = "";
   postInput.style.height = "auto";
   photoUpload.value = "";
@@ -278,7 +274,6 @@ createPostForm.addEventListener("submit", async (e) => {
   renderDraftPreview();
 });
 
-// 6. Event Delegation สำหรับปุ่ม Like, เปิดกล่อง Comment และกดยกเลิก
 feedContainer.addEventListener("click", (e) => {
   const likeBtn = e.target.closest(".btn-like");
   if (likeBtn) {
@@ -305,7 +300,7 @@ feedContainer.addEventListener("click", (e) => {
   }
 });
 
-// 7. ส่ง Comment
+
 feedContainer.addEventListener("submit", async (e) => {
   if (!e.target.classList.contains("comment-form")) return;
   e.preventDefault();
@@ -317,13 +312,13 @@ feedContainer.addEventListener("submit", async (e) => {
   await handleAddComment(postId, text);
 });
 
-// 8. Logout
+
 logoutBtn.addEventListener("click", () => {
-  // TODO (Backend): ล้าง Session / Token แล้วเด้งกลับหน้า Login
+ 
   window.location.href = "login.html";
 });
 
-// ป้องกัน XSS เวลาแสดงข้อความผู้ใช้
+
 function escapeHTML(str) {
   const div = document.createElement("div");
   div.textContent = String(str);
@@ -332,4 +327,4 @@ function escapeHTML(str) {
 // ==================== INIT ====================
 // ==================== INIT ====================
 renderFriends(friendsState);
-loadPosts(); // เปลี่ยนจากเดิมที่เขียนว่า renderPosts(postsState);
+loadPosts(); 
