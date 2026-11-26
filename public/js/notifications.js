@@ -1,45 +1,63 @@
 /* ==================== SHARED NOTIFICATION SYSTEM (ALL PAGES) ==================== */
 (function initModGymNotifications() {
   const STORAGE_KEY = "modgym_notifications_v1";
+  const POLL_INTERVAL_MS = 10000;
 
-  const defaultNotifications = [
-    {
-      id: "notif-1",
-      icon: "💬",
-      actor: "CEO Mamypoko",
-      text: "ส่งข้อความใหม่: \"มาเล่นที่บางมดไหมครับ\"",
-      time: "2 นาทีที่แล้ว",
-      link: "/public/_page/chat.html",
-      read: false
-    },
-    {
-      id: "notif-2",
-      icon: "🔥",
-      actor: "folklorexexile",
-      text: "ถูกใจโพสต์สรุปตารางฝึกของคุณ",
-      time: "18 นาทีที่แล้ว",
-      link: "/public/_page/homepage.html",
-      read: false
-    },
-    {
-      id: "notif-3",
-      icon: "🏋️",
-      actor: "CHIHUAHUA",
-      text: "ชวนคุณเล่นเวทที่ยิมแถวสวนธนเย็นนี้",
-      time: "1 ชั่วโมงที่แล้ว",
-      link: "/public/_page/gym-map.html",
-      read: false
-    },
-    {
-      id: "notif-4",
-      icon: "📋",
-      actor: "Workout Reminder",
-      text: "ถึงเวลาบันทึกโน้ตสำหรับรอบฝึก Leg Day แล้ว",
-      time: "เมื่อวาน",
-      link: "/public/_page/workoutnote.html",
-      read: true
+  function normalizeLink(rawLink) {
+    if (!rawLink) return "/_page/homepage.html";
+    return String(rawLink).replace(/^\/public/, "");
+  }
+
+  function formatTimeLabel(dateStr) {
+    if (!dateStr) return "เมื่อสักครู่";
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return String(dateStr);
+
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diffSec < 60) return "เมื่อสักครู่";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} นาทีที่แล้ว`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour} ชั่วโมงที่แล้ว`;
+    return d.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+  }
+
+  function mapTypeToIcon(type) {
+    switch (type) {
+      case "like":
+        return "🔥";
+      case "comment":
+        return "💬";
+      case "friend":
+        return "🤝";
+      default:
+        return "🔔";
     }
-  ];
+  }
+
+  function mapTypeToLink(type) {
+    switch (type) {
+      case "friend":
+        return "/_page/chat.html";
+      case "like":
+      case "comment":
+        return "/_page/homepage.html";
+      default:
+        return "/_page/homepage.html";
+    }
+  }
+
+  function mapDbNotification(row) {
+    return {
+      id: String(row.notif_id),
+      icon: mapTypeToIcon(row.type),
+      actor: "ModGym",
+      text: row.message || "",
+      time: formatTimeLabel(row.created_at),
+      link: mapTypeToLink(row.type),
+      read: Boolean(row.is_read)
+    };
+  }
 
   function setupDOM() {
     const topbarActions = document.querySelector(".topbar-actions");
@@ -139,34 +157,58 @@
     if (!ui) return;
 
     let currentFilter = "all"; // 'all' | 'unread'
-    let notifications = loadNotifications();
+    let notifications = [];
 
-    function loadNotifications() {
+    function saveCache(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function loadCache() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) return parsed;
         }
-      } catch (err) {
-        console.error("Failed to load notifications:", err);
-      }
-      return [...defaultNotifications];
+      } catch (_) {}
+      return [];
     }
 
-    function saveNotifications() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
+    async function fetchNotificationsFromDB() {
+      try {
+        const res = await fetch("/notifications", { credentials: "include" });
+        if (res.status === 401) {
+          notifications = [];
+          renderNotifications();
+          return;
+        }
+        const data = await res.json();
+        if (res.ok && data.access) {
+          const rows = Array.isArray(data.notifications) ? data.notifications : [];
+          notifications = rows.map(mapDbNotification);
+          saveCache(notifications);
+          renderNotifications();
+        }
+      } catch (err) {
+        console.error("โหลดการแจ้งเตือนจากฐานข้อมูลไม่สำเร็จ:", err);
+        if (notifications.length === 0) {
+          notifications = loadCache();
+          renderNotifications();
+        }
+      }
     }
 
     function escapeHTML(str) {
       const map = {
-        "&": "\x26amp;",
-        "<": "\x26lt;",
-        ">": "\x26gt;",
-        '"': "\x26quot;",
-        "'": "\x26#39;"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
       };
-      return String(str).replace(/[&<>"']/g, (ch) => map[ch]);
+      return String(str ?? "").replace(/[&<>"']/g, (ch) => map[ch]);
     }
 
     function renderNotifications() {
@@ -210,11 +252,14 @@
         .join("");
     }
 
-    // เปิด / ปิด Dropdown
-    ui.notifBtn.addEventListener("click", (e) => {
+    // เปิด / ปิด Dropdown และดึงข้อมูลล่าสุดจากฐานข้อมูล
+    ui.notifBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
       const isHidden = ui.notifDropdown.classList.toggle("hidden");
       ui.notifBtn.setAttribute("aria-expanded", String(!isHidden));
+      if (!isHidden) {
+        await fetchNotificationsFromDB();
+      }
     });
 
     // สลับแท็บ ทั้งหมด / ยังไม่อ่าน
@@ -228,14 +273,14 @@
       renderNotifications();
     });
 
-    // กดอ่านรายรายการ หรือกดปุ่มลบ (✕)
+    // กดอ่านรายรายการ หรือกดปุ่มลบ (✕) บนหน้าจอ
     ui.notifList.addEventListener("click", (e) => {
       const deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         e.stopPropagation();
         const delId = deleteBtn.dataset.deleteId;
         notifications = notifications.filter((n) => n.id !== delId);
-        saveNotifications();
+        saveCache(notifications);
         renderNotifications();
         return;
       }
@@ -248,26 +293,48 @@
       if (!targetItem) return;
 
       targetItem.read = true;
-      saveNotifications();
+      saveCache(notifications);
       renderNotifications();
 
       if (targetItem.link) {
-        window.location.href = targetItem.link;
+        window.location.href = normalizeLink(targetItem.link);
       }
     });
 
-    // กดอ่านทั้งหมด
-    ui.markAllReadBtn.addEventListener("click", () => {
-      notifications = notifications.map((n) => ({ ...n, read: true }));
-      saveNotifications();
-      renderNotifications();
+    // กดอ่านทั้งหมด (PATCH /notifications/read-all)
+    ui.markAllReadBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/notifications/read-all", {
+          method: "PATCH",
+          credentials: "include"
+        });
+        const data = await res.json();
+        if (res.ok && data.access) {
+          notifications = notifications.map((n) => ({ ...n, read: true }));
+          saveCache(notifications);
+          renderNotifications();
+        }
+      } catch (err) {
+        console.error("อัปเดตอ่านทั้งหมดไม่สำเร็จ:", err);
+      }
     });
 
-    // ล้างการแจ้งเตือนทั้งหมด
-    ui.clearNotifsBtn.addEventListener("click", () => {
-      notifications = [];
-      saveNotifications();
-      renderNotifications();
+    // ล้างการแจ้งเตือนทั้งหมด (DELETE /notifications)
+    ui.clearNotifsBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/notifications", {
+          method: "DELETE",
+          credentials: "include"
+        });
+        const data = await res.json();
+        if (res.ok && data.access) {
+          notifications = [];
+          saveCache(notifications);
+          renderNotifications();
+        }
+      } catch (err) {
+        console.error("ล้างการแจ้งเตือนไม่สำเร็จ:", err);
+      }
     });
 
     // ปิด Dropdown เมื่อคลิกข้างนอกหรือกด Esc
@@ -285,27 +352,27 @@
       }
     });
 
-    // ซิงก์สถานะอัตโนมัติเมื่อมีการอ่าน/เพิ่มแจ้งเตือนจากหน้าหรือแท็บอื่น
+    // ซิงก์สถานะอัตโนมัติเมื่อมีการอัปเดตผ่าน localStorage จากแท็บอื่น
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) {
-        notifications = loadNotifications();
+        notifications = loadCache();
         renderNotifications();
       }
     });
 
-    // เปิดฟังก์ชันให้หน้าอื่นเรียกสร้างแจ้งเตือนได้ (เช่น โพสต์ใหม่, บันทึกโน้ต, ส่งข้อความ)
+    // เปิดฟังก์ชันให้หน้าอื่นเรียกสร้างแจ้งเตือนบนหน้าจอได้
     function pushNotification({ icon = "🔔", actor = "ModGym", text = "", link = "" }) {
       const newItem = {
-        id: "notif-" + Date.now(),
+        id: "local-" + Date.now(),
         icon,
         actor,
         text,
         time: "เมื่อสักครู่",
-        link,
+        link: normalizeLink(link),
         read: false
       };
       notifications.unshift(newItem);
-      saveNotifications();
+      saveCache(notifications);
       renderNotifications();
     }
 
@@ -321,11 +388,16 @@
           icon: "✅",
           actor: "You",
           text: "เผยแพร่โพสต์ใหม่บน Feed เรียบร้อยแล้ว",
-          link: "/public/_page/homepage.html"
+          link: "/_page/homepage.html"
         });
       });
     }
 
-    renderNotifications();
+    fetchNotificationsFromDB();
+    setInterval(() => {
+      if (!document.hidden) {
+        fetchNotificationsFromDB();
+      }
+    }, POLL_INTERVAL_MS);
   });
 })();

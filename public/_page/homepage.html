@@ -11,6 +11,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/homepage.css" />
+    <link rel="stylesheet" href="/css/notifications.css" />
+    <script src="/js/notifications.js"></script>
   </head>
   <body>
     <!-- ==================== TOP NAVBAR ==================== -->
@@ -57,6 +59,69 @@
             id="theme-icon-img"
           />
         </button>
+        <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+        <div class="notif-wrapper" id="notif-wrapper">
+          <button
+            type="button"
+            class="icon-btn"
+            id="notif-btn"
+            aria-label="Notifications"
+            aria-expanded="false"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+
+          <div
+            class="notif-dropdown card hidden"
+            id="notif-dropdown"
+            role="menu"
+          >
+            <div class="notif-header">
+              <div class="notif-title-group">
+                <h3>Notifications</h3>
+                <span class="notif-count-pill" id="notif-unread-pill">0</span>
+              </div>
+              <button
+                type="button"
+                class="notif-text-btn"
+                id="mark-all-read-btn"
+              >
+                อ่านทั้งหมด
+              </button>
+            </div>
+
+            <div class="notif-tabs" id="notif-tabs">
+              <button type="button" class="notif-tab active" data-filter="all">
+                ทั้งหมด
+              </button>
+              <button type="button" class="notif-tab" data-filter="unread">
+                ยังไม่อ่าน
+              </button>
+            </div>
+
+            <div class="notif-list" id="notif-list"></div>
+
+            <div class="notif-footer">
+              <button
+                type="button"
+                class="notif-text-btn muted"
+                id="clear-notifs-btn"
+              >
+                ล้างการแจ้งเตือน
+              </button>
+            </div>
+          </div>
+        </div>
 
         <a
           href="profile.html"
@@ -91,11 +156,7 @@
             <span>Gym Map</span>
           </a>
           <a href="/_page/profile.html" class="nav-item">
-            <img
-              src="/images/Icon-Profile.png"
-              alt="My Profile"
-              class="icon"
-            />
+            <img src="/images/Icon-Profile.png" alt="My Profile" class="icon" />
             <span>My Profile</span>
           </a>
         </nav>

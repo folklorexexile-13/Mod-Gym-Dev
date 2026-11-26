@@ -1,242 +1,296 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModGym | Mod IRON - Chat</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/chat.css" />
-  <link rel="stylesheet" href="/css/notifications.css" />
-</head>
-<body>
-
-  <!-- ==================== TOP NAVBAR ==================== -->
-  <header class="topbar">
-    <a href="/_page/homepage.html" class="brand">
-      <img
-        src="/images/Logo.png"
-        alt="ModGym"
-        class="brand-icon"
-        id="main-logo"
-      />
-    </a>
-
-    <div></div>
-
-    <div class="topbar-actions">
-      <button
-        type="button"
-        class="icon-btn"
-        id="theme-btn"
-        aria-label="Theme"
-      >
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModGym | Mod IRON - Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/chat.css" />
+    <link rel="stylesheet" href="/css/notifications.css" />
+  </head>
+  <body>
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="topbar">
+      <a href="/_page/homepage.html" class="brand">
         <img
-          src="/images/Icon-Sun.png"
-          alt="Theme"
-          class="icon-sm theme-icon"
-          id="theme-icon-img"
+          src="/images/Logo.png"
+          alt="ModGym"
+          class="brand-icon"
+          id="main-logo"
         />
-      </button>
+      </a>
 
-      <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
-      <div class="notif-wrapper" id="notif-wrapper">
+      <div></div>
+
+      <div class="topbar-actions">
         <button
           type="button"
           class="icon-btn"
-          id="notif-btn"
-          aria-label="Notifications"
-          aria-expanded="false"
+          id="theme-btn"
+          aria-label="Theme"
         >
-          <svg
-            class="icon-sm"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-          </svg>
-          <span class="notif-dot" id="notif-dot"></span>
+          <img
+            src="/images/Icon-Sun.png"
+            alt="Theme"
+            class="icon-sm theme-icon"
+            id="theme-icon-img"
+          />
         </button>
 
-        <div class="notif-dropdown card hidden" id="notif-dropdown" role="menu">
-          <div class="notif-header">
-            <div class="notif-title-group">
-              <h3>Notifications</h3>
-              <span class="notif-count-pill" id="notif-unread-pill">0</span>
+        <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+        <div class="notif-wrapper" id="notif-wrapper">
+          <button
+            type="button"
+            class="icon-btn"
+            id="notif-btn"
+            aria-label="Notifications"
+            aria-expanded="false"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+
+          <div
+            class="notif-dropdown card hidden"
+            id="notif-dropdown"
+            role="menu"
+          >
+            <div class="notif-header">
+              <div class="notif-title-group">
+                <h3>Notifications</h3>
+                <span class="notif-count-pill" id="notif-unread-pill">0</span>
+              </div>
+              <button
+                type="button"
+                class="notif-text-btn"
+                id="mark-all-read-btn"
+              >
+                อ่านทั้งหมด
+              </button>
             </div>
-            <button type="button" class="notif-text-btn" id="mark-all-read-btn">
-              อ่านทั้งหมด
-            </button>
-          </div>
 
-          <div class="notif-tabs" id="notif-tabs">
-            <button type="button" class="notif-tab active" data-filter="all">ทั้งหมด</button>
-            <button type="button" class="notif-tab" data-filter="unread">ยังไม่อ่าน</button>
-          </div>
+            <div class="notif-tabs" id="notif-tabs">
+              <button type="button" class="notif-tab active" data-filter="all">
+                ทั้งหมด
+              </button>
+              <button type="button" class="notif-tab" data-filter="unread">
+                ยังไม่อ่าน
+              </button>
+            </div>
 
-          <div class="notif-list" id="notif-list"></div>
+            <div class="notif-list" id="notif-list"></div>
 
-          <div class="notif-footer">
-            <button type="button" class="notif-text-btn muted" id="clear-notifs-btn">
-              ล้างการแจ้งเตือน
-            </button>
+            <div class="notif-footer">
+              <button
+                type="button"
+                class="notif-text-btn muted"
+                id="clear-notifs-btn"
+              >
+                ล้างการแจ้งเตือน
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <a
-        href="/_page/profile.html"
-        class="avatar avatar-top"
-        aria-label="My Profile"
-      ></a>
-    </div>
-  </header>
-
-  <div class="page-wrapper">
-
-    <!-- ==================== LEFT SIDEBAR ==================== -->
-    <aside class="sidebar-left">
-      <nav class="nav-menu">
-        <a href="/_page/homepage.html" class="nav-item">
-          <img src="/images/Icon-Feed.png" alt="Feed" class="icon" />
-          <span>Feed</span>
-        </a>
-        <a href="/_page/workoutnote.html" class="nav-item">
-          <img
-            src="/images/Icon-WorkoutNote.png"
-            alt="Workout Notes"
-            class="icon"
-          />
-          <span>Workout Notes</span>
-        </a>
-        <a href="/_page/chat.html" class="nav-item active">
-          <img src="/images/Icon-Chat.png" alt="Chat" class="icon" />
-          <span>Chat</span>
-        </a>
-        <a href="/_page/gym-map.html" class="nav-item">
-          <img src="/images/Icon-Map.png" alt="Gym Map" class="icon" />
-          <span>Gym Map</span>
-        </a>
-        <a href="/_page/profile.html" class="nav-item">
-          <img
-            src="/images/Icon-Profile.png"
-            alt="My Profile"
-            class="icon"
-          />
-          <span>My Profile</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <a href="/_page/settings.html" class="nav-item">
-          <img
-            src="/images/Icon-Settings.png"
-            alt="Settings"
-            class="icon"
-          />
-          <span>Settings</span>
-        </a>
 
         <a
-          href="/_page/loginpage.html"
-          id="logout-btn"
-          class="nav-item logout-btn"
-        >
-          <img
-            src="/images/Icon-Logout.png"
-            alt="Logout"
-            class="icon"
-          />
-          <span>Logout</span>
-        </a>
+          href="/_page/profile.html"
+          class="avatar avatar-top"
+          aria-label="My Profile"
+        ></a>
       </div>
-    </aside>
+    </header>
 
-    <!-- ==================== CHAT WORKSPACE (2 COLUMNS) ==================== -->
-    <main class="chat-workspace" data-current-user-id="user_me">
+    <div class="page-wrapper">
+      <!-- ==================== LEFT SIDEBAR ==================== -->
+      <aside class="sidebar-left">
+        <nav class="nav-menu">
+          <a href="/_page/homepage.html" class="nav-item">
+            <img src="/images/Icon-Feed.png" alt="Feed" class="icon" />
+            <span>Feed</span>
+          </a>
+          <a href="/_page/workoutnote.html" class="nav-item">
+            <img
+              src="/images/Icon-WorkoutNote.png"
+              alt="Workout Notes"
+              class="icon"
+            />
+            <span>Workout Notes</span>
+          </a>
+          <a href="/_page/chat.html" class="nav-item active">
+            <img src="/images/Icon-Chat.png" alt="Chat" class="icon" />
+            <span>Chat</span>
+          </a>
+          <a href="/_page/gym-map.html" class="nav-item">
+            <img src="/images/Icon-Map.png" alt="Gym Map" class="icon" />
+            <span>Gym Map</span>
+          </a>
+          <a href="/_page/profile.html" class="nav-item">
+            <img src="/images/Icon-Profile.png" alt="My Profile" class="icon" />
+            <span>My Profile</span>
+          </a>
+        </nav>
 
-      <!-- Column 1: Messages / Conversation List -->
-      <section class="messages-sidebar" aria-label="Conversations">
-        <h1 class="messages-title">Messages</h1>
+        <div class="sidebar-bottom">
+          <a href="/_page/settings.html" class="nav-item">
+            <img src="/images/Icon-Settings.png" alt="Settings" class="icon" />
+            <span>Settings</span>
+          </a>
 
-        <div class="messages-search-bar">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-          <input type="text" id="conversation-search-input" placeholder="Search ..." autocomplete="off" />
+          <a
+            href="/_page/loginpage.html"
+            id="logout-btn"
+            class="nav-item logout-btn"
+          >
+            <img src="/images/Icon-Logout.png" alt="Logout" class="icon" />
+            <span>Logout</span>
+          </a>
         </div>
+      </aside>
 
-        <!-- Render รายการห้องแชทจาก DB / State -->
-        <div class="conversation-list" id="conversation-list" role="listbox"></div>
-      </section>
+      <!-- ==================== CHAT WORKSPACE (2 COLUMNS) ==================== -->
+      <main class="chat-workspace" data-current-user-id="user_me">
+        <!-- Column 1: Messages / Conversation List -->
+        <section class="messages-sidebar" aria-label="Conversations">
+          <h1 class="messages-title">Messages</h1>
 
-      <!-- Column 2: Active Conversation Window -->
-      <section class="chat-room" id="chat-room" data-active-conversation-id="">
+          <div class="messages-search-bar">
+            <svg
+              class="search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="conversation-search-input"
+              placeholder="Search ..."
+              autocomplete="off"
+            />
+          </div>
 
-        <!-- Chat Room Header -->
-        <header class="chat-room-header card" id="chat-room-header">
-          <div class="chat-peer-avatar" id="chat-peer-avatar"></div>
-          <div class="chat-peer-info">
-            <h2 class="chat-peer-name" id="chat-peer-name">CEO Mamypoko</h2>
-            <div class="chat-peer-status-row" id="chat-peer-status-row">
-              <span class="status-dot online" id="chat-peer-dot"></span>
-              <span class="chat-peer-status-text" id="chat-peer-status-text">ออนไลน์</span>
+          <!-- Render รายการห้องแชทจาก DB / State -->
+          <div
+            class="conversation-list"
+            id="conversation-list"
+            role="listbox"
+          ></div>
+        </section>
+
+        <!-- Column 2: Active Conversation Window -->
+        <section
+          class="chat-room"
+          id="chat-room"
+          data-active-conversation-id=""
+        >
+          <!-- Chat Room Header -->
+          <header class="chat-room-header card" id="chat-room-header">
+            <div class="chat-peer-avatar" id="chat-peer-avatar"></div>
+            <div class="chat-peer-info">
+              <h2 class="chat-peer-name" id="chat-peer-name">CEO Mamypoko</h2>
+              <div class="chat-peer-status-row" id="chat-peer-status-row">
+                <span class="status-dot online" id="chat-peer-dot"></span>
+                <span class="chat-peer-status-text" id="chat-peer-status-text"
+                  >ออนไลน์</span
+                >
+              </div>
+            </div>
+          </header>
+
+          <!-- Chat Messages Box -->
+          <div class="chat-messages-box" id="chat-messages-box">
+            <div class="messages-scroll-area" id="messages-scroll-area">
+              <!-- Render ข้อความจาก DB / State -->
+            </div>
+
+            <!-- Typing Indicator (... จุดสีม่วงด้านล่างซ้ายตามดีไซน์) -->
+            <div
+              class="typing-indicator hidden"
+              id="typing-indicator"
+              aria-label="Typing"
+            >
+              <span></span><span></span><span></span>
             </div>
           </div>
-        </header>
 
-        <!-- Chat Messages Box -->
-        <div class="chat-messages-box" id="chat-messages-box">
-          <div class="messages-scroll-area" id="messages-scroll-area">
-            <!-- Render ข้อความจาก DB / State -->
-          </div>
+          <!-- Attachment Preview (แสดงเมื่อเลือกรูปก่อนส่ง) -->
+          <div
+            class="attachment-preview-bar hidden"
+            id="attachment-preview-bar"
+          ></div>
 
-          <!-- Typing Indicator (... จุดสีม่วงด้านล่างซ้ายตามดีไซน์) -->
-          <div class="typing-indicator hidden" id="typing-indicator" aria-label="Typing">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
+          <!-- Chat Input Bar -->
+          <form class="chat-input-bar" id="chat-message-form">
+            <input type="file" id="chat-file-input" accept="image/*" hidden />
+            <button
+              type="button"
+              class="btn-attach"
+              id="btn-attach-file"
+              aria-label="Attach image"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
 
-        <!-- Attachment Preview (แสดงเมื่อเลือกรูปก่อนส่ง) -->
-        <div class="attachment-preview-bar hidden" id="attachment-preview-bar"></div>
+            <input
+              type="text"
+              id="chat-message-input"
+              placeholder="type a message..."
+              autocomplete="off"
+            />
 
-        <!-- Chat Input Bar -->
-        <form class="chat-input-bar" id="chat-message-form">
-          <input type="file" id="chat-file-input" accept="image/*" hidden />
-          <button type="button" class="btn-attach" id="btn-attach-file" aria-label="Attach image">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </button>
+            <button
+              type="submit"
+              class="btn-send-msg hidden"
+              id="btn-send-msg"
+              aria-label="Send message"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script src="/js/theme.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
 
-          <input
-            type="text"
-            id="chat-message-input"
-            placeholder="type a message..."
-            autocomplete="off"
-          />
-
-          <button type="submit" class="btn-send-msg hidden" id="btn-send-msg" aria-label="Send message">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-          </button>
-        </form>
-
-      </section>
-
-    </main>
-
-  </div>
-<script src="/js/theme.js"></script>
-  <script src="/js/chat.js"></script>
-  <script src="/js/notifications.js"></script>
-</body>
+    <script src="/js/chat.js"></script>
+    <script src="/js/notifications.js"></script>
+  </body>
 </html>

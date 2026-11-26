@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="/public/css/homepage.css" />
     <link rel="stylesheet" href="/public/css/gym-map.css" />
     <link rel="stylesheet" href="/public/css/notifications.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
   </head>
   <body>
     <!-- ==================== TOP NAVBAR ==================== -->
@@ -188,12 +192,26 @@
             <div id="map-canvas" class="map-canvas">
               <img
                 id="map-img"
-                src="/public/images/kmutt-map.png"
+                src="/images/kmutt-map.png"
                 alt="KMUTT Map"
                 draggable="false"
               />
               <div id="pins-layer"></div>
             </div>
+
+            <!-- พรีโหลดรูปหมุดปกติและหมุดที่ถูกเลือก -->
+            <img
+              src="/images/Icon-PinMap.png"
+              alt=""
+              class="hidden"
+              aria-hidden="true"
+            />
+            <img
+              src="/images/Icon-PinMapSelect.png"
+              alt=""
+              class="hidden"
+              aria-hidden="true"
+            />
 
             <!-- ปุ่มล็อค/ปลดล็อคหมุด มุมซ้ายบน -->
             <div class="lock-controls">
@@ -374,8 +392,9 @@
         </div>
       </div>
     </div>
-    <script src="/public/js/theme.js"></script>
-    <script src="/public/js/gym-map.js"></script>
-    <script src="/public/js/notifications.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/gym-map.js"></script>
+    <script src="/js/notifications.js"></script>
   </body>
 </html>

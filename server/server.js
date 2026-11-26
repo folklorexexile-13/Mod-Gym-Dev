@@ -1,5 +1,5 @@
 const express = require("express");
-const http = require("http"); 
+const http = require("http");
 const { Server } = require("socket.io");
 const mysql = require("mysql2");
 const session = require("express-session");
@@ -22,21 +22,25 @@ app.use("/public", express.static(path.join(__dirname, "../public")));
 
 // 2. ตั้งค่า Session สำหรับจำการล็อกอิน
 const sessionMiddleware = session({
-    name: "modgym_sid",
-    secret: "modgym-secret-key-2026",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: "strict",
-      secure: false,
-      maxAge: 1000 * 60 * 60 * 2, // อยู่ได้ 2 ชั่วโมง
-    },
-  });
-app.use(sessionMiddleware);
-io.use((socket, next) => {
-  sessionMiddleware(socket.request, {}, next);
+  name: "modgym_sid",
+  secret: "modgym-secret-key-2026",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax", // ปรับเป็น lax เพื่อรองรับการส่ง cookie ระหว่าง navigate / socket ได้ลื่นขึ้นบน localhost
+    secure: false,
+    maxAge: 1000 * 60 * 60 * 2, // อยู่ได้ 2 ชั่วโมง
+  },
 });
+
+app.use(sessionMiddleware);
+
+// แชร์ Session ของ Express ให้ Socket.IO
+io.use((socket, next) => {
+  sessionMiddleware(socket.request, socket.request.res || {}, next);
+});
+
 // 3. เชื่อมต่อฐานข้อมูล MySQL
 const con = mysql.createConnection({
   host: "127.0.0.1",
@@ -350,12 +354,13 @@ app.post("/posts", async (req, res) => {
   }
 });
 
-// 10. กดไลก์ / ยกเลิกไลก์
+// 10. กดไลก์ / ยกเลิกไลก์ + บันทึกแจ้งเตือนเจ้าของโพสต์
 app.post("/posts/:id/like", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ message: "Unauthorized" });
   try {
     const postId = req.params.id;
     const userId = req.session.user.user_id;
+    const actorName = req.session.user.username;
 
     const checkSql = mysql.format("SELECT * FROM post_likes WHERE post_id = ? AND user_id = ?", [postId, userId]);
     const existing = await queryDB(checkSql);
@@ -364,30 +369,69 @@ app.post("/posts/:id/like", async (req, res) => {
       await queryDB(mysql.format("DELETE FROM post_likes WHERE post_id = ? AND user_id = ?", [postId, userId]));
     } else {
       await queryDB(mysql.format("INSERT INTO post_likes (post_id, user_id) VALUES (?, ?)", [postId, userId]));
+
+      const postRows = await queryDB(
+        mysql.format("SELECT user_id FROM posts WHERE post_id = ?", [postId])
+      );
+      if (postRows.length > 0) {
+        const ownerId = Number(postRows[0].user_id);
+        if (ownerId !== Number(userId)) {
+          await queryDB(
+            mysql.format(
+              "INSERT INTO notifications (user_id, actor_id, type, message) VALUES (?, ?, 'like', ?)",
+              [ownerId, userId, `${actorName} ได้ถูกใจโพสต์ของคุณ`]
+            )
+          );
+        }
+      }
     }
     res.json({ success: true });
   } catch (e) {
+    console.error("เกิดข้อผิดพลาดในการกดไลก์:", e);
     res.status(500).json({ message: "เกิดข้อผิดพลาดในการกดไลก์" });
   }
 });
 
-// 11. เพิ่มความคิดเห็น
+// 11. เพิ่มความคิดเห็น + บันทึกแจ้งเตือนเจ้าของโพสต์
 app.post("/posts/:id/comments", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ message: "Unauthorized" });
   try {
     const postId = req.params.id;
     const userId = req.session.user.user_id;
+    const actorName = req.session.user.username;
     const { comment_text } = req.body;
 
     if (!comment_text || !comment_text.trim()) return res.status(400).json({ message: "กรุณาพิมพ์ข้อความ" });
 
+    const trimmedComment = comment_text.trim();
     const sql = mysql.format(
       "INSERT INTO post_comments (post_id, user_id, comment_text) VALUES (?, ?, ?)",
-      [postId, userId, comment_text.trim()]
+      [postId, userId, trimmedComment]
     );
     await queryDB(sql);
+
+    const postRows = await queryDB(
+      mysql.format("SELECT user_id FROM posts WHERE post_id = ?", [postId])
+    );
+    if (postRows.length > 0) {
+      const ownerId = Number(postRows[0].user_id);
+      if (ownerId !== Number(userId)) {
+        const shortComment =
+          trimmedComment.length > 40
+            ? `${trimmedComment.slice(0, 40)}...`
+            : trimmedComment;
+        await queryDB(
+          mysql.format(
+            "INSERT INTO notifications (user_id, actor_id, type, message) VALUES (?, ?, 'comment', ?)",
+            [ownerId, userId, `${actorName} แสดงความคิดเห็น: "${shortComment}"`]
+          )
+        );
+      }
+    }
+
     res.status(201).json({ success: true });
   } catch (e) {
+    console.error("ไม่สามารถส่งความคิดเห็นได้:", e);
     res.status(500).json({ message: "ไม่สามารถส่งความคิดเห็นได้" });
   }
 });
@@ -668,6 +712,7 @@ app.delete("/notifications", async (req, res) => {
     res.status(500).json({ access: false, message: "ล้างข้อมูลไม่สำเร็จ" });
   }
 });
+
 // ==================== REAL-TIME CHAT (SOCKET.IO) ====================
 io.on("connection", (socket) => {
   const sessionUser = socket.request.session?.user;
@@ -677,7 +722,6 @@ io.on("connection", (socket) => {
   }
 
   const myUserId = Number(sessionUser.user_id);
-  // ให้ผู้ใช้แต่ละคนเข้าห้องส่วนตัวชื่อ `user_<id>` เพื่อรับข้อความตรงถึงตัว
   socket.join(`user_${myUserId}`);
 
   socket.on("chat:send", async (payload, callback) => {
@@ -705,7 +749,6 @@ io.on("connection", (socket) => {
         created_at: new Date().toISOString(),
       };
 
-      // ส่งข้อความ Real-time ไปหาผู้รับ และส่งกลับมายืนยันที่ผู้ส่ง
       io.to(`user_${friendId}`).emit("chat:receive", savedMessage);
       io.to(`user_${myUserId}`).emit("chat:receive", savedMessage);
 
@@ -716,10 +759,10 @@ io.on("connection", (socket) => {
     }
   });
 });
-// ==================== SERVER START ====================
 
-app.listen(port, host, () => {
-  console.log(`Server รันอยู่ที่ http://${host}:${port}`);
+// ==================== SERVER START ====================
+server.listen(port, host, () => {
+  console.log(`Server + Socket.IO รันอยู่ที่ http://${host}:${port}`);
 });
 
 // --- ฟังก์ชันเข้ารหัสและตรวจสอบรหัสผ่าน ---
