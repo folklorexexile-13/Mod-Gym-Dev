@@ -155,6 +155,9 @@ button { cursor: pointer; }
   padding: 10px 14px;
   border-radius: 8px;
   color: var(--text-muted);
+  font-size: 13px !important;    /* บังคับขนาดฟอนต์ */
+  font-weight: 600 !important;   /* บังคับความหนา (600 คือหนาปานกลาง-SemiBold) */
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif; /* บังคับใช้ฟอนต์ Inter */
   font-size: 13px;
   font-weight: 500;
   text-align: left;

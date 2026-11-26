@@ -1,4 +1,3 @@
-
 const API_BASE_URL = "http://localhost/modgym/api";
 
 const currentUser = {
@@ -7,9 +6,7 @@ const currentUser = {
   nametag: "@folklorexexile",
 };
 
-
 let postsState = [];
-
 let friendsState = [
   { id: 2, name: "CEO Mamypoko", status: "ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว", online: false },
   { id: 1, name: "folklorexexile", status: "ออนไลน์", online: true },
@@ -34,6 +31,7 @@ const logoutBtn = document.getElementById("logout-btn");
 
 // ==================== RENDER FUNCTIONS ====================
 function renderFriends(friends) {
+  if (!friendsListEl) return; // ป้องกัน Error ถ้าไม่มีแถบเพื่อน
   friendsListEl.innerHTML = friends
     .map(
       (f) => `
@@ -53,6 +51,7 @@ function renderFriends(friends) {
 }
 
 function renderPosts(posts) {
+  if (!feedContainer) return; // ป้องกัน Error ถ้าไม่มี Feed
   if (posts.length === 0) {
     feedContainer.innerHTML = `
       <div class="card post-card" style="text-align:center; color: var(--text-muted);">
@@ -63,28 +62,23 @@ function renderPosts(posts) {
 
   feedContainer.innerHTML = posts
     .map((post) => {
-      const tagsHTML =
-        post.tagGym || post.routine
+      const tagsHTML = post.tagGym || post.routine
           ? `<div class="post-tags">
               ${post.tagGym ? `<span class="post-tag-pill">📍 ${escapeHTML(post.tagGym)}</span>` : ""}
               ${post.routine ? `<span class="post-tag-pill">🏋️ ${escapeHTML(post.routine)}</span>` : ""}
             </div>`
           : "";
 
-      const imageHTML = post.image
-        ? `<img src="${post.image}" alt="Post media" class="post-media" />`
-        : "";
+      const imageHTML = post.image ? `<img src="${post.image}" alt="Post media" class="post-media" />` : "";
 
-      const commentsHTML = post.comments
-        .map(
+      const commentsHTML = post.comments.map(
           (c) => `
           <div class="comment-item">
             <span class="comment-author">${escapeHTML(c.author)}:</span>
             <span>${escapeHTML(c.text)}</span>
           </div>
         `
-        )
-        .join("");
+        ).join("");
 
       return `
         <article class="card post-card" data-post-id="${post.id}">
@@ -95,13 +89,10 @@ function renderPosts(posts) {
               <span class="post-meta">${escapeHTML(post.nametag)} • ${escapeHTML(post.timeAgo)}</span>
             </div>
           </div>
-
           <p class="post-content">${escapeHTML(post.content)}</p>
           ${tagsHTML}
           ${imageHTML}
-
           <hr class="divider" />
-
           <div class="engagement-bar">
             <button type="button" class="engage-btn btn-like ${post.isLiked ? "liked" : ""}" data-id="${post.id}">
               <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -109,7 +100,6 @@ function renderPosts(posts) {
               </svg>
               <span>${post.likes}</span>
             </button>
-
             <button type="button" class="engage-btn btn-toggle-comment" data-id="${post.id}">
               <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -117,7 +107,6 @@ function renderPosts(posts) {
               <span>${post.comments.length}</span>
             </button>
           </div>
-
           <div class="comments-container">
             ${commentsHTML}
             <form class="comment-form hidden" data-id="${post.id}">
@@ -128,11 +117,11 @@ function renderPosts(posts) {
           </div>
         </article>
       `;
-    })
-    .join("");
+    }).join("");
 }
 
 function renderDraftPreview() {
+  if (!postPreviewArea) return;
   const chips = [];
   if (draftGymTag) chips.push(`<span class="preview-chip">📍 ${escapeHTML(draftGymTag)}</span>`);
   if (draftRoutine) chips.push(`<span class="preview-chip">🏋️ ${escapeHTML(draftRoutine)}</span>`);
@@ -147,8 +136,7 @@ function renderDraftPreview() {
   }
 }
 
-// ==================== API HOOKS (เชื่อม Backend ตรงนี้) ====================
-// Load real posts from MySQL on page startup
+// ==================== API HOOKS ====================
 async function loadPosts() {
   try {
     const res = await fetch("api/posts.php");
@@ -172,7 +160,6 @@ async function loadPosts() {
   }
 }
 
-// Save a new post to MySQL
 async function handleCreatePost(content, photoFile, gymTag, routine) {
   const formData = new FormData();
   formData.append("user_id", currentUser.id);
@@ -181,35 +168,27 @@ async function handleCreatePost(content, photoFile, gymTag, routine) {
   formData.append("routine", routine);
   if (photoFile) formData.append("photo", photoFile);
 
-  await fetch("api/posts.php", {
-    method: "POST",
-    body: formData,
-  });
-
-  await loadPosts(); // Refresh feed from database
+  await fetch("api/posts.php", { method: "POST", body: formData });
+  await loadPosts();
 }
 
-
 async function handleToggleLike(postId) {
-
   const target = postsState.find((p) => p.id === postId);
   if (!target) return;
-
   target.isLiked = !target.isLiked;
   target.likes += target.isLiked ? 1 : -1;
   renderPosts(getFilteredPosts());
 }
 
 async function handleAddComment(postId, text) {
-  
   const target = postsState.find((p) => p.id === postId);
   if (!target) return;
-
   target.comments.push({ author: currentUser.displayName, text });
   renderPosts(getFilteredPosts());
 }
 
 function getFilteredPosts() {
+  if (!searchInput) return postsState;
   const keyword = searchInput.value.trim().toLowerCase();
   if (!keyword) return postsState;
   return postsState.filter(
@@ -220,161 +199,154 @@ function getFilteredPosts() {
   );
 }
 
-// ==================== EVENT LISTENERS ====================
+// ==================== EVENT LISTENERS (ใส่ if ป้องกัน Error) ====================
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    renderPosts(getFilteredPosts());
+  });
+}
 
-searchInput.addEventListener("input", () => {
-  renderPosts(getFilteredPosts());
-});
+if (postInput) {
+  postInput.addEventListener("input", () => {
+    postInput.style.height = "auto";
+    postInput.style.height = postInput.scrollHeight + "px";
+  });
+}
 
-
-postInput.addEventListener("input", () => {
-  postInput.style.height = "auto";
-  postInput.style.height = postInput.scrollHeight + "px";
-});
-
-
-photoUpload.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  draftPhotoUrl = URL.createObjectURL(file);
-  renderDraftPreview();
-});
-
-
-tagGymBtn.addEventListener("click", () => {
-  const gym = prompt("ระบุชื่อยิม / Gym Vibe (เช่น KMUTT Gym, Leg Day):", draftGymTag);
-  if (gym !== null) {
-    draftGymTag = gym.trim();
+if (photoUpload) {
+  photoUpload.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    draftPhotoUrl = URL.createObjectURL(file);
     renderDraftPreview();
-  }
-});
+  });
+}
 
-routineBtn.addEventListener("click", () => {
-  const routine = prompt("ระบุ Routine (เช่น Push Day, Pull Day, Cardio):", draftRoutine);
-  if (routine !== null) {
-    draftRoutine = routine.trim();
-    renderDraftPreview();
-  }
-});
-
-createPostForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const content = postInput.value.trim();
-  if (!content && !draftPhotoUrl) return;
-
-  await handleCreatePost(content, photoUpload.files[0], draftGymTag, draftRoutine);
-
-
-  postInput.value = "";
-  postInput.style.height = "auto";
-  photoUpload.value = "";
-  draftPhotoUrl = null;
-  draftGymTag = "";
-  draftRoutine = "";
-  renderDraftPreview();
-});
-
-feedContainer.addEventListener("click", (e) => {
-  const likeBtn = e.target.closest(".btn-like");
-  if (likeBtn) {
-    handleToggleLike(Number(likeBtn.dataset.id));
-    return;
-  }
-
-  const toggleCommentBtn = e.target.closest(".btn-toggle-comment");
-  if (toggleCommentBtn) {
-    const card = toggleCommentBtn.closest(".post-card");
-    const form = card.querySelector(".comment-form");
-    form.classList.toggle("hidden");
-    if (!form.classList.contains("hidden")) {
-      form.querySelector(".comment-input").focus();
+if (tagGymBtn) {
+  tagGymBtn.addEventListener("click", () => {
+    const gym = prompt("ระบุชื่อยิม / Gym Vibe (เช่น KMUTT Gym, Leg Day):", draftGymTag);
+    if (gym !== null) {
+      draftGymTag = gym.trim();
+      renderDraftPreview();
     }
-    return;
-  }
+  });
+}
 
-  const cancelBtn = e.target.closest(".btn-comment-cancel");
-  if (cancelBtn) {
-    const form = cancelBtn.closest(".comment-form");
-    form.querySelector(".comment-input").value = "";
-    form.classList.add("hidden");
-  }
-});
+if (routineBtn) {
+  routineBtn.addEventListener("click", () => {
+    const routine = prompt("ระบุ Routine (เช่น Push Day, Pull Day, Cardio):", draftRoutine);
+    if (routine !== null) {
+      draftRoutine = routine.trim();
+      renderDraftPreview();
+    }
+  });
+}
 
+if (createPostForm) {
+  createPostForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const content = postInput.value.trim();
+    if (!content && !draftPhotoUrl) return;
 
-feedContainer.addEventListener("submit", async (e) => {
-  if (!e.target.classList.contains("comment-form")) return;
-  e.preventDefault();
-  const postId = Number(e.target.dataset.id);
-  const input = e.target.querySelector(".comment-input");
-  const text = input.value.trim();
-  if (!text) return;
+    await handleCreatePost(content, photoUpload.files[0], draftGymTag, draftRoutine);
 
-  await handleAddComment(postId, text);
-});
+    postInput.value = "";
+    postInput.style.height = "auto";
+    photoUpload.value = "";
+    draftPhotoUrl = null;
+    draftGymTag = "";
+    draftRoutine = "";
+    renderDraftPreview();
+  });
+}
 
+if (feedContainer) {
+  feedContainer.addEventListener("click", (e) => {
+    const likeBtn = e.target.closest(".btn-like");
+    if (likeBtn) {
+      handleToggleLike(Number(likeBtn.dataset.id));
+      return;
+    }
 
-logoutBtn.addEventListener("click", () => {
- 
-  window.location.href = "login.html";
-});
+    const toggleCommentBtn = e.target.closest(".btn-toggle-comment");
+    if (toggleCommentBtn) {
+      const card = toggleCommentBtn.closest(".post-card");
+      const form = card.querySelector(".comment-form");
+      form.classList.toggle("hidden");
+      if (!form.classList.contains("hidden")) {
+        form.querySelector(".comment-input").focus();
+      }
+      return;
+    }
 
+    const cancelBtn = e.target.closest(".btn-comment-cancel");
+    if (cancelBtn) {
+      const form = cancelBtn.closest(".comment-form");
+      form.querySelector(".comment-input").value = "";
+      form.classList.add("hidden");
+    }
+  });
+
+  feedContainer.addEventListener("submit", async (e) => {
+    if (!e.target.classList.contains("comment-form")) return;
+    e.preventDefault();
+    const postId = Number(e.target.dataset.id);
+    const input = e.target.querySelector(".comment-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    await handleAddComment(postId, text);
+  });
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    window.location.href = "login.html";
+  });
+}
 
 function escapeHTML(str) {
   const div = document.createElement("div");
   div.textContent = String(str);
   return div.innerHTML;
 }
-// ==================== INIT ====================
+
 // ==================== INIT ====================
 renderFriends(friendsState);
 loadPosts(); 
+
 // ==================== THEME TOGGLE (LIGHT/DARK MODE) ====================
 const themeBtn = document.getElementById("theme-btn");
 const themeIconImg = document.getElementById("theme-icon-img");
 const mainLogo = document.getElementById("main-logo");
 
-// ตรวจสอบว่าผู้ใช้เคยเลือก Light Mode ไว้หรือไม่
 const currentTheme = localStorage.getItem("modgym_theme");
 if (currentTheme === "light") {
   document.body.classList.add("light-mode");
   setLightModeAssets();
+} else {
+  setDarkModeAssets();
 }
 
-// จับเหตุการณ์เมื่อกดปุ่มเปลี่ยนธีม
-themeBtn.addEventListener("click", () => {
-  document.body.classList.toggle("light-mode");
-  
-  // ตรวจสอบว่าตอนนี้เปิด Light Mode อยู่หรือไม่
-  if (document.body.classList.contains("light-mode")) {
-    localStorage.setItem("modgym_theme", "light");
-    setLightModeAssets();
-  } else {
-    localStorage.setItem("modgym_theme", "dark");
-    setDarkModeAssets();
-  }
-});
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("light-mode");
+    if (document.body.classList.contains("light-mode")) {
+      localStorage.setItem("modgym_theme", "light");
+      setLightModeAssets();
+    } else {
+      localStorage.setItem("modgym_theme", "dark");
+      setDarkModeAssets();
+    }
+  });
+}
 
-// ฟังก์ชันเปลี่ยนรูปภาพเมื่ออยู่ในโหมดสว่าง (Light Mode)
 function setLightModeAssets() {
-  // เปลี่ยนไอคอนที่ปุ่มเป็นพระจันทร์
-  if (themeIconImg) {
-    themeIconImg.src = "/public/images/Icon-Moon.png";
-  }
-  // เปลี่ยนโลโก้หลักเป็นแบบ Light
-  if (mainLogo) {
-    // 💡 อย่าลืมเช็คชื่อไฟล์ให้ตรงกับที่เซฟไว้จริงๆ นะครับ (ผมอ้างอิงจากในรูป)
-    mainLogo.src = "/public/images/Logo-ModGYM-Light.png"; 
-  }
+  if (themeIconImg) themeIconImg.src = "/public/images/Icon-Moon.png";
+  if (mainLogo) mainLogo.src = "/public/images/Logo-ModGYM-Light.png"; 
 }
 
-// ฟังก์ชันเปลี่ยนรูปภาพเมื่อกลับมาโหมดมืด (Dark Mode)
 function setDarkModeAssets() {
-  // เปลี่ยนไอคอนที่ปุ่มกลับเป็นพระอาทิตย์
-  if (themeIconImg) {
-    themeIconImg.src = "/public/images/Icon-Sun.png";
-  }
-  // เปลี่ยนโลโก้หลักกลับเป็นแบบมืด
-  if (mainLogo) {
-    mainLogo.src = "/public/images/Logo.png";
-  }
+  if (themeIconImg) themeIconImg.src = "/public/images/Icon-Sun.png";
+  if (mainLogo) mainLogo.src = "/public/images/Logo.png";
 }

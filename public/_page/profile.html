@@ -1,242 +1,236 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MODGYM - My Profile</title>
-    <link rel="stylesheet" href="profile.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body>
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModGym | Mod IRON - My Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Forum&family=Fredoka:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Pinyon+Script&family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- ลิงก์ CSS หลัก (สำหรับ Topbar, Sidebar, โครงสร้าง) -->
+    <link rel="stylesheet" href="/public/css/homepage.css" />
+    <!-- ลิงก์ CSS เฉพาะเนื้อหาตรงกลางหน้า Profile -->
+    <link rel="stylesheet" href="/public/css/profile.css" />
+  </head>
+  <body>
+    <!-- ==================== 1. TOP NAVBAR (จาก Homepage) ==================== -->
+    <header class="topbar">
+      <a href="homepage.html" class="brand">
+        <img
+          src="/public/images/Logo.png"
+          alt="ModGym"
+          class="brand-icon"
+          id="main-logo"
+        />
+      </a>
 
-    <div class="app-container">
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div>
-                <div class="logo">
-                    <div class="logo-box"></div>
-                    <div class="logo-text">MOD<span>GYM</span></div>
-                </div>
+      <div class="search-bar">
+        <svg
+          class="search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search ..."
+          autocomplete="off"
+        />
+      </div>
 
-                <nav class="nav-menu">
-                   <a href="homepage.html" class="nav-item">
-                     <i data-lucide="home" width="20" height="20"></i>
-                     <span>Feed</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i data-lucide="clipboard-list" width="20" height="20"></i>
-                        <span>Workout Note</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i data-lucide="message-circle" width="20" height="20"></i>
-                        <span>Chat</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i data-lucide="map" width="20" height="20"></i>
-                        <span>Gym Map</span>
-                    </a>
-                    <a href="profile.html" class="nav-item active">
-                        <i data-lucide="user-circle-2" width="20" height="20"></i>
-                        <span>My Profile</span>
-                    </a>
-                </nav>
-            </div>
+      <div class="topbar-actions">
+        <!-- 🌟 ต้องมี id="theme-btn" ที่ปุ่ม -->
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-btn"
+          aria-label="Theme"
+        >
+          <!-- 🌟 ต้องมี id="theme-icon-img" ที่รูป -->
+          <img
+            src="/public/images/Icon-Sun.png"
+            alt="Theme"
+            class="icon-sm theme-icon"
+            id="theme-icon-img"
+          />
+        </button>
 
-            <div class="sidebar-footer">
-                <a href="loginpage.html" class="nav-item">
-                     <i data-lucide="log-out" width="20" height="20"></i>
-                      <span>Logout</span>
-                 </a>
-            </div>
-        </aside>
+        <a
+          href="profile.html"
+          class="avatar avatar-top"
+          aria-label="My Profile"
+        ></a>
+      </div>
+    </header>
 
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
+    <div class="page-wrapper">
+      <!-- ==================== 2. LEFT SIDEBAR (จาก Homepage) ==================== -->
+      <aside class="sidebar-left">
+        <nav class="nav-menu">
+          <a href="/public/_page/homepage.html" class="nav-item">
+            <img src="/public/images/Icon-Feed.png" alt="Feed" class="icon" />
+            <span>Feed</span>
+          </a>
+          <a href="/public/_page/workout-note.html" class="nav-item">
+            <img
+              src="/public/images/Icon-WorkoutNote.png"
+              alt="Workout Notes"
+              class="icon"
+            />
+            <span>Workout Notes</span>
+          </a>
+          <a href="/public/_page/chat.html" class="nav-item">
+            <img src="/public/images/Icon-Chat.png" alt="Chat" class="icon" />
+            <span>Chat</span>
+          </a>
+          <a href="/public/_page/gym-map.html" class="nav-item">
+            <img src="/public/images/Icon-Map.png" alt="Gym Map" class="icon" />
+            <span>Gym Map</span>
+          </a>
+          <!-- แถบสีส้ม (Active) อยู่ที่ปุ่ม My Profile -->
+          <a href="/public/_page/profile.html" class="nav-item active">
+            <img
+              src="/public/images/Icon-Profile.png"
+              alt="My Profile"
+              class="icon"
+            />
+            <span>My Profile</span>
+          </a>
+        </nav>
 
-            <!-- Profile Header & Stats -->
-            <section class="card">
-                <div class="cover-banner"></div>
-
-                <div class="profile-body">
-                    <div class="profile-top-row">
-                        <div class="profile-identity">
-                            <div class="avatar-wrapper">
-                                <div class="avatar-circle">
-                                    <img id="profileAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" alt="Profile">
-                                </div>
-                                <span class="online-dot"></span>
-                            </div>
-
-                            <div class="user-details">
-                                <h1 id="profileDisplayName">lavidchawan</h1>
-                                <p id="profileNameTag" class="nametag">@chawan</p>
-                                <div class="user-meta">
-                                    <span class="meta-item">
-                                        <i data-lucide="map-pin" width="14" height="14"></i>
-                                        <span id="profileLocation">Bangkok, TH</span>
-                                    </span>
-                                    <span class="meta-item">
-                                        <i data-lucide="mail" width="14" height="14"></i>
-                                        <span>chang.fit@gmail.com</span>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="button" id="btnEditProfile" class="btn-edit-profile">
-                            <i data-lucide="pencil" width="16" height="16"></i>
-                            <span>Edit Profile</span>
-                        </button>
-                    </div>
-
-                    <hr class="divider">
-
-                    <!-- 4 Stats -->
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <div class="stat-value">342</div>
-                            <div class="stat-label">TOTAL WORKOUTS</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">12<span class="stat-unit">D</span></div>
-                            <div class="stat-label">CURRENT STREAK</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value"><span id="profileWeight">80</span><span class="stat-unit">KG</span></div>
-                            <div class="stat-label">Weight (kg)</div>
-                        </div>
-                        <div class="stat-item">
-                            <div id="profileHeight" class="stat-value">200</div>
-                            <div class="stat-label">Height (cm)</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Bottom Grid -->
-            <div class="bottom-grid">
-                <!-- My Posts -->
-                <section class="card section-card">
-                    <div class="section-header">
-                        <div class="section-title">
-                            <i data-lucide="image" width="20" height="20" class="icon-orange"></i>
-                            <span>My Posts</span>
-                        </div>
-                        <button type="button" class="btn-view-all">View All</button>
-                    </div>
-
-                    <div class="empty-posts-box">
-                        You haven't posted anything yet.
-                    </div>
-                </section>
-
-                <!-- Workout Activity -->
-                <section class="card section-card">
-                    <div class="section-header">
-                        <div class="section-title">
-                            <i data-lucide="flame" width="20" height="20" class="icon-orange"></i>
-                            <span>Workout Activity</span>
-                        </div>
-                        <select class="year-select">
-                            <option>2026</option>
-                            <option>2025</option>
-                        </select>
-                    </div>
-
-                    <div class="month-tabs">
-                        <button type="button" class="month-btn">Jan</button>
-                        <button type="button" class="month-btn">Feb</button>
-                        <button type="button" class="month-btn">Mar</button>
-                        <button type="button" class="month-btn">Apr</button>
-                        <button type="button" class="month-btn active">May</button>
-                        <button type="button" class="month-btn">Jun</button>
-                    </div>
-
-                    <div id="heatmapGrid" class="heatmap-container"></div>
-
-                    <div class="heatmap-legend">
-                        <span>Low</span>
-                        <span class="legend-box" style="background:#262628;"></span>
-                        <span class="legend-box level-1"></span>
-                        <span class="legend-box level-2"></span>
-                        <span class="legend-box level-3"></span>
-                        <span>Best</span>
-                    </div>
-                </section>
-            </div>
-
-        </main>
-    </div>
-
-    <!-- MODAL: EDIT YOUR PROFILE -->
-    <div id="editProfileModal" class="modal-backdrop">
-        <div class="edit-card">
-            <div class="edit-header">
-                <h2>Edit your profile</h2>
-                <button type="button" id="closeModalBtn" class="close-btn" title="Close">
-                    <i data-lucide="x" width="20" height="20"></i>
-                </button>
-            </div>
-
-            <form id="editProfileForm">
-                <div class="edit-grid">
-                    <div>
-                        <div class="form-group">
-                            <label for="inputDisplayName">Display Name</label>
-                            <input type="text" id="inputDisplayName" class="form-control" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="inputNameTag">NameTag</label>
-                            <input type="text" id="inputNameTag" class="form-control" required>
-                        </div>
-
-                        <div class="form-row-2">
-                            <div class="form-group">
-                                <label for="inputWeight">Weight (kg)</label>
-                                <input type="number" id="inputWeight" class="form-control" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="inputHeight">Height (cm)</label>
-                                <input type="number" id="inputHeight" class="form-control" required>
-                            </div>
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label for="inputLocation">Location</label>
-                            <input type="text" id="inputLocation" class="form-control" required>
-                        </div>
-                    </div>
-
-                    <div class="preview-column">
-                        <span class="preview-label">Preview</span>
-
-                        <div class="preview-avatar-box" onclick="document.getElementById('avatarFileInput').click()">
-                            <div class="preview-avatar-circle">
-                                <img id="previewAvatar" src="" alt="Preview">
-                            </div>
-                            <div class="edit-badge">
-                                <i data-lucide="pencil" width="14" height="14"></i>
-                            </div>
-                            <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
-                        </div>
-
-                        <div id="previewDisplayName" class="preview-name">lavidchawan</div>
-                        <div id="previewNameTag" class="preview-tag">@chawan</div>
-                    </div>
-                </div>
-
-                <div class="edit-footer">
-                    <span id="lastUpdateLabel" class="last-update">Last update : Nov 10, 2026</span>
-                    <div class="action-buttons">
-                        <button type="button" id="cancelModalBtn" class="btn-cancel">Cancel</button>
-                        <button type="submit" class="btn-save">Save</button>
-                    </div>
-                </div>
-            </form>
+        <div class="sidebar-bottom">
+          <a href="/public/_page/settings.html" class="nav-item">
+            <img
+              src="/public/images/Icon-Settings.png"
+              alt="Settings"
+              class="icon"
+            />
+            <span>Settings</span>
+          </a>
+          <a
+            href="/public/_page/loginpage.html"
+            id="logout-btn"
+            class="nav-item logout-btn"
+          >
+            <img
+              src="/public/images/Icon-Logout.png"
+              alt="Logout"
+              class="icon"
+            />
+            <span>Logout</span>
+          </a>
         </div>
+      </aside>
+
+      <!-- ==================== 3. CENTER CONTENT (หน้า Profile ของคุณ) ==================== -->
+      <main class="profile-main-column">
+        <!-- ส่วนหัวโปรไฟล์ (Cover & Avatar) -->
+        <section class="card profile-header-card">
+          <div class="cover-banner"></div>
+
+          <div class="profile-info-section">
+            <div class="profile-avatar-wrapper">
+              <!-- แก้ลิงก์รูปภาพของคุณตรงนี้ -->
+              <img
+                id="profileAvatar"
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+                alt="Profile"
+                class="profile-avatar-img"
+              />
+              <span class="online-status-dot"></span>
+            </div>
+
+            <div class="name-edit-row">
+              <div class="name-col">
+                <h1 id="profileDisplayName">lavidchawan</h1>
+                <p id="profileNameTag" class="text-muted">@chawan</p>
+                <div class="location-email">
+                  <span class="meta-info"
+                    >📍 <span id="profileLocation">Bangkok, TH</span></span
+                  >
+                  <span class="meta-info">✉️ chang.fit@gmail.com</span>
+                </div>
+              </div>
+              <button type="button" id="btnEditProfile" class="btn-outline">
+                ✏️ Edit Profile
+              </button>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- สถิติ (Stats) -->
+            <div class="profile-stats-grid">
+              <div class="stat-box">
+                <div class="stat-num">342</div>
+                <div class="stat-label">TOTAL WORKOUTS</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">12<span class="text-accent">D</span></div>
+                <div class="stat-label">CURRENT STREAK</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">5</div>
+                <div class="stat-label">Friends</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">2</div>
+                <div class="stat-label">Posts</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ส่วนแสดง Note และ กิจกรรม -->
+        <div class="profile-bottom-grid">
+          <!-- การ์ด Workout Note -->
+          <section class="card profile-widget-card">
+            <div class="widget-header">
+              <h3 class="widget-title">
+                <span class="text-accent">📋</span> Workout Note
+              </h3>
+              <button class="btn-outline-small">View All</button>
+            </div>
+
+            <div class="note-card-mini">
+              <div class="note-header-mini">
+                <span class="text-muted">Nov 22,2026</span>
+                <span class="text-muted">...</span>
+              </div>
+              <h4>Leg Day</h4>
+              <p class="text-muted">
+                วันนี้เล่นขาขวา ขาซ้ายพรุ่งนี้<br />ขาหน้าก็สัปดาห์หน้า
+              </p>
+            </div>
+          </section>
+
+          <!-- การ์ด Activity -->
+          <section class="card profile-widget-card">
+            <div class="widget-header">
+              <h3 class="widget-title">
+                <span class="text-accent">🔥</span> Workout Activity
+              </h3>
+              <div class="calendar-nav">
+                <span class="text-muted">Nov 2026</span>
+                <span class="nav-arrows">◀ ▶</span>
+              </div>
+            </div>
+            <!-- ตัว Calendar หรือเนื้อหาอื่นๆ ตรงนี้ -->
+          </section>
+        </div>
+      </main>
+
+      <!-- (ซ่อน Sidebar ขวาไว้ในหน้า Profile เพราะไม่ได้ใช้งาน) -->
     </div>
 
-    <script src="profile.js"></script>
-</body>
+    <!-- ลิงก์ไฟล์ JS เพื่อให้ปุ่ม Light/Dark Mode ใช้งานได้ -->
+    <script src="/public/js/homepage.js"></script>
+  </body>
 </html>

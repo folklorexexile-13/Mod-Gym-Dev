@@ -1,712 +1,222 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+/* ==================== PROFILE PAGE SPECIFIC STYLES ==================== */
+/* ตัวแปรสีเพิ่มเติมเฉพาะหน้า Profile (ถ้ามี) */
 :root {
-    --bg-main: #121212;
-    --bg-card: #1E1E1E;
-    --bg-input: #262626;
-    --bg-subcard: #161618;
-    --brand-orange: #EE6C35;
-    --brand-orange-hover: #d95d28;
-    --brand-orange-dark: #8C4A2B;
-    --text-white: #FFFFFF;
-    --text-muted: #8E8E93;
-    --border-subtle: #2C2C2E;
+  --brand-orange-dark: #8C4A2B;
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* --- เลย์เอาต์หลักของ Profile --- */
+.profile-main-column {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-body {
-    background-color: var(--bg-main);
-    color: var(--text-white);
-    font-family: 'Inter', sans-serif;
-    min-height: 100vh;
+/* --- ส่วนหัว (Cover & Avatar) --- */
+.profile-header-card {
+  padding: 0; /* ลบ padding เพื่อให้แบนเนอร์ชิดขอบ */
+  overflow: hidden;
 }
 
-/* ================= LAYOUT: PROFILE PAGE ================= */
-.app-container {
-    display: flex;
-    gap: 24px;
-    padding: 24px;
-    min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-    width: 256px;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex-shrink: 0;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 8px;
-    margin-bottom: 32px;
-}
-
-.logo-box {
-    width: 28px;
-    height: 28px;
-    background-color: var(--brand-orange);
-    border-radius: 6px;
-}
-
-.logo-text {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-}
-
-.logo-text span {
-    color: var(--brand-orange);
-}
-
-.nav-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.nav-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    border-radius: 12px;
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s;
-}
-
-.nav-item:hover {
-    color: var(--text-white);
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-.nav-item.active {
-    background-color: rgba(238, 108, 53, 0.15);
-    color: var(--brand-orange);
-    border: 1px solid rgba(238, 108, 53, 0.2);
-}
-
-.sidebar-footer {
-    padding-top: 16px;
-    border-top: 1px solid var(--border-subtle);
-}
-
-/* Main Content */
-.main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    max-width: 1150px;
-}
-
-.card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    overflow: hidden;
-}
-
-/* Profile Header */
 .cover-banner {
-    height: 144px;
-    background-color: var(--brand-orange-dark);
-    width: 100%;
+  height: 144px;
+  background-color: var(--brand-orange-dark);
+  width: 100%;
 }
 
-.profile-body {
-    padding: 0 32px 24px 32px;
+.profile-info-section {
+  padding: 0 32px 24px 32px;
 }
 
-.profile-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start; /* เปลี่ยนจาก flex-end เป็น flex-start */
-    padding-top: 16px;       /* เพิ่มระยะห่างด้านบนให้ตัวหนังสือไม่ชิดขอบแบนเนอร์ */
-    margin-bottom: 24px;
+.profile-avatar-wrapper {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin-top: -28px;
+  flex-shrink: 0;
 }
 
-.profile-identity {
-    display: flex;
-    align-items: flex-start;
-    gap: 20px;
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid var(--bg-card);
+  background-color: var(--bg-input);
+  object-fit: cover;
 }
 
-.avatar-wrapper {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    margin-top: -28px; /* ปรับเลขนี้ให้เลื่อนขึ้น/ลงตามสายตาได้เลย เช่น -40px ถึง -56px */
-    flex-shrink: 0;
+.online-status-dot {
+  width: 20px;
+  height: 20px;
+  background-color: #4ADE80;
+  border: 4px solid var(--bg-card);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
 }
 
-.avatar-circle {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 4px solid var(--bg-card);
-    background-color: var(--bg-input);
-    overflow: hidden;
-    position: relative;
+.name-edit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: -50px; /* ดึงข้อความและปุ่มขึ้นไปให้พอดีกับรูป */
+  margin-bottom: 24px;
+  padding-left: 132px; /* เว้นที่ว่างให้รูปโปรไฟล์ */
 }
 
-.avatar-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.name-col h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 2px;
 }
 
-.online-dot {
-    width: 20px;
-    height: 20px;
-    background-color: #4ADE80;
-    border: 4px solid var(--bg-card);
-    border-radius: 50%;
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
+.location-email {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
 }
 
-.user-details h1 {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 2px;
+.meta-info {
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-.user-details .nametag {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
 }
 
-.user-meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    color: var(--text-muted);
+.btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
-.meta-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+/* --- ส่วนสถิติ (Stats) --- */
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
 }
 
-.btn-edit-profile {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background-color: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    color: var(--text-white);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s;
+.stat-box {
+  border-right: 1px solid var(--border-color);
 }
 
-.btn-edit-profile:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+.stat-box:last-child {
+  border-right: none;
 }
 
-.divider {
-    border: none;
-    border-top: 1px solid var(--border-subtle);
-    margin-bottom: 24px;
+.stat-num {
+  font-size: 30px;
+  font-weight: 700;
 }
 
-/* Stats Grid */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    text-align: center;
-}
-
-.stat-item {
-    border-right: 1px solid var(--border-subtle);
-}
-
-.stat-item:last-child {
-    border-right: none;
-}
-
-.stat-value {
-    font-size: 30px;
-    font-weight: 700;
-}
-
-.stat-unit {
-    font-size: 18px;
-    color: var(--brand-orange);
-    margin-left: 2px;
+.text-accent {
+  font-size: 18px;
+  color: var(--accent);
+  margin-left: 2px;
 }
 
 .stat-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    margin-top: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
 
-/* Bottom Grid */
-.bottom-grid {
-    display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: 24px;
+/* --- ส่วนล่าง (Notes & Activity) --- */
+.profile-bottom-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 24px;
 }
 
-.section-card {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
+.profile-widget-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
 }
 
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
-.section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 16px;
-    font-weight: 600;
+.widget-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.icon-orange {
-    color: var(--brand-orange);
+.btn-outline-small {
+  padding: 6px 14px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.btn-view-all {
-    padding: 6px 14px;
-    background-color: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    color: var(--brand-orange);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
+.note-card-mini {
+  background-color: var(--bg-main);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-color);
 }
 
-.empty-posts-box {
-    flex: 1;
-    min-height: 160px;
-    border: 1px dashed var(--border-subtle);
-    border-radius: 12px;
-    background-color: #18181A;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted);
-    font-size: 14px;
+.note-header-mini {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
 }
 
-/* Workout Activity */
-.year-select {
-    background-color: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-white);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 500;
-    outline: none;
-    cursor: pointer;
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
 }
 
-.month-tabs {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    padding: 0 4px;
-}
-
-.month-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 12px;
-    cursor: pointer;
-    padding: 4px 12px;
-    border-radius: 999px;
-}
-
-.month-btn.active {
-    background-color: var(--brand-orange);
-    color: var(--text-white);
-    font-weight: 600;
-}
-
-.heatmap-container {
-    background-color: var(--bg-subcard);
-    border: 1px solid rgba(44, 44, 46, 0.6);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.heatmap-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.day-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    width: 32px;
-}
-
-.cells-row {
-    flex: 1;
-    display: flex;
-    justify-content: space-between;
-    padding-left: 8px;
-}
-
-.heat-cell {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-}
-
-.level-1 { background-color: #6E3E2A; }
-.level-2 { background-color: #B35832; }
-.level-3 { background-color: #EE6C35; }
-
-.heatmap-legend {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-top: 16px;
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.legend-box {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-}
-
-/* ================= MODAL: EDIT PROFILE ================= */
-/* ================= MODAL: EDIT PROFILE ================= */
-.modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    z-index: 999;
-
-    /* ซ่อนเริ่มต้นแบบ smooth */
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
-}
-
-.modal-backdrop.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
-.edit-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 560px;
-    padding: 28px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-
-    /* เอฟเฟกต์ Pop-up เด้งขึ้นมานุ่มๆ */
-    transform: translateY(16px) scale(0.95);
-    opacity: 0;
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-}
-
-.modal-backdrop.is-open .edit-card {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-}
-
-.edit-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 560px;
-    padding: 28px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-}
-
-.edit-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-}
-
-.edit-header h2 {
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.close-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    transition: color 0.2s;
-}
-
-.close-btn:hover {
-    color: var(--text-white);
-}
-
-.edit-grid {
-    display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: 24px;
-    align-items: start;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 12px;
-    color: #D1D5DB;
-    margin-bottom: 6px;
-}
-
-.form-control {
-    width: 100%;
-    background-color: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 14px;
-    color: var(--text-white);
-    font-family: inherit;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-.form-control:focus {
-    border-color: var(--brand-orange);
-}
-
-.form-row-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-/* Preview Column */
-.preview-column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 8px;
-}
-
-.preview-label {
-    font-size: 12px;
-    color: #D1D5DB;
-    margin-bottom: 12px;
-}
-
-.preview-avatar-box {
-    position: relative;
-    width: 96px;
-    height: 96px;
-    margin-bottom: 12px;
-    cursor: pointer;
-}
-
-.preview-avatar-circle {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background-color: var(--bg-input);
-    overflow: hidden;
-    position: relative;
-}
-
-.preview-avatar-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.edit-badge {
-    width: 28px;
-    height: 28px;
-    background-color: var(--bg-main);
-    border: 1px solid var(--border-subtle);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    color: var(--text-white);
-    transition: background-color 0.2s;
-}
-
-.preview-avatar-box:hover .edit-badge {
-    background-color: var(--brand-orange);
-}
-
-.preview-name {
-    font-size: 16px;
-    font-weight: 700;
-    text-align: center;
-}
-
-.preview-tag {
-    font-size: 12px;
-    color: var(--text-muted);
-    text-align: center;
-}
-
-/* Edit Footer */
-.edit-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 28px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(44, 44, 46, 0.5);
-}
-
-.last-update {
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.action-buttons {
-    display: flex;
-    gap: 10px;
-}
-
-.btn-cancel {
-    padding: 8px 20px;
-    border-radius: 999px;
-    background-color: var(--bg-input);
-    border: none;
-    color: var(--text-white);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-cancel:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.btn-save {
-    padding: 8px 24px;
-    border-radius: 999px;
-    background-color: var(--brand-orange);
-    border: none;
-    color: var(--text-white);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-save:hover {
-    background-color: var(--brand-orange-hover);
-}
-
-/* Responsive */
+/* ==================== RESPONSIVE FOR PROFILE ==================== */
 @media (max-width: 900px) {
-    .app-container { flex-direction: column; }
-    .sidebar { width: 100%; }
-    .bottom-grid { grid-template-columns: 1fr; }
-    .edit-grid { grid-template-columns: 1fr; }
+  .name-edit-row {
+    flex-direction: column;
+    padding-left: 0;
+    margin-top: 16px;
+    gap: 16px;
+  }
+  .profile-bottom-grid {
+    grid-template-columns: 1fr;
+  }
 }
-/* เปิดใช้ Page Transition อัตโนมัติเวลาสลับหน้า */
-@view-transition {
-    navigation: auto;
-}
-
-/* กำหนดแอนิเมชันตอนหน้าเก่าจางออก และหน้าใหม่เลื่อนขึ้นมานุ่มๆ */
-::view-transition-old(root) {
-    animation: pageFadeOut 0.22s ease forwards;
-}
-
-::view-transition-new(root) {
-    animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes pageFadeOut {
-    from {
-        opacity: 1;
-        transform: scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: scale(0.99);
-    }
-}
-
-@keyframes pageFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.99);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-.sidebar {
-    view-transition-name: main-sidebar;
+@media (max-width: 768px) {
+  .profile-main-column {
+    padding: 16px;
+  }
+  .profile-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .stat-box {
+    border-right: none;
+  }
 }
