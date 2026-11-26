@@ -193,10 +193,10 @@ function escapeHTML(str) {
     const chips = [];
 
     const sortLabels = {
-      newest: "ใหม่ล่าสุด",
-      oldest: "เก่าที่สุด",
-      "title-asc": "ชื่อ A → Z",
-      "title-desc": "ชื่อ Z → A"
+      newest: "Newest",
+      oldest: "Oldest",
+      "title-asc": "A-Z",
+      "title-desc": "Z-A"
     };
 
     if (filterState.sortBy !== "newest") {
@@ -277,13 +277,13 @@ function escapeHTML(str) {
                 </button>
                 <div class="note-dropdown hidden" id="menu-${note.id}">
                   <button type="button" class="note-dropdown-item" data-action="pin" data-id="${note.id}">
-                    <span>📌</span> ${note.pinned ? "เลิกปักหมุด" : "ปักหมุด"}
+                    <span></span> ${note.pinned ? "Unpin" : "Pin"}
                   </button>
                   <button type="button" class="note-dropdown-item" data-action="edit" data-id="${note.id}">
-                    <span>✏️</span> แก้ไขโน้ต
+                    <span></span> Edit note
                   </button>
                   <button type="button" class="note-dropdown-item danger" data-action="delete" data-id="${note.id}">
-                    <span>🗑️</span> ลบโน้ต
+                    <span></span> Delete
                   </button>
                 </div>
               </div>
@@ -300,7 +300,7 @@ function escapeHTML(str) {
   /* ==================== MODAL (NEW / EDIT NOTE) ==================== */
   function openCreateModal() {
     modalTitle.textContent = "New Workout Note";
-    btnSaveNote.textContent = "บันทึกโน้ต";
+    btnSaveNote.textContent = "Save";
     noteIdInput.value = "";
     noteTitleInput.value = "";
     noteCategoryInput.value = "Leg";

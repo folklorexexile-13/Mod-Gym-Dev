@@ -7,15 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/_page/homepage.html" />
+  <link rel="stylesheet" href="/public/css/homepage.css" />
   <link rel="stylesheet" href="/public/css/gym-map.css" />
+  <link rel="stylesheet" href="/public/css/notifications.css" />
 </head>
 <body>
 
-
+  <!-- ==================== TOP NAVBAR ==================== -->
   <header class="topbar">
-    <a href="homepage.html" class="brand">
-      <img src="Asset/Logo.png" alt="ModGym" class="brand-icon" />
+    <a href="/public/_page/homepage.html" class="brand">
+      <img
+        src="/public/images/Logo.png"
+        alt="ModGym"
+        class="brand-icon"
+        id="main-logo"
+      />
     </a>
 
     <div class="search-bar">
@@ -23,116 +29,207 @@
         <circle cx="11" cy="11" r="7" />
         <line x1="20" y1="20" x2="16.65" y2="16.65" />
       </svg>
-      <input type="text" id="search-input" placeholder="Search ..." autocomplete="off" />
+      <input type="text" id="search-input" placeholder="Search gym or facility..." autocomplete="off" />
     </div>
 
     <div class="topbar-actions">
-      <button type="button" class="icon-btn" id="theme-btn" aria-label="Theme">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
+      <button
+        type="button"
+        class="icon-btn"
+        id="theme-btn"
+        aria-label="Theme"
+      >
+        <img
+          src="/public/images/Icon-Sun.png"
+          alt="Theme"
+          class="icon-sm theme-icon"
+          id="theme-icon-img"
+        />
       </button>
-      <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-        </svg>
-        <span class="notif-dot"></span>
-      </button>
-      <a href="profile.html" class="avatar avatar-top" aria-label="My Profile"></a>
+
+      <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+      <div class="notif-wrapper" id="notif-wrapper">
+        <button
+          type="button"
+          class="icon-btn"
+          id="notif-btn"
+          aria-label="Notifications"
+          aria-expanded="false"
+        >
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+          </svg>
+          <span class="notif-dot" id="notif-dot"></span>
+        </button>
+
+        <div class="notif-dropdown card hidden" id="notif-dropdown" role="menu">
+          <div class="notif-header">
+            <div class="notif-title-group">
+              <h3>Notifications</h3>
+              <span class="notif-count-pill" id="notif-unread-pill">0</span>
+            </div>
+            <button type="button" class="notif-text-btn" id="mark-all-read-btn">
+              อ่านทั้งหมด
+            </button>
+          </div>
+
+          <div class="notif-tabs" id="notif-tabs">
+            <button type="button" class="notif-tab active" data-filter="all">ทั้งหมด</button>
+            <button type="button" class="notif-tab" data-filter="unread">ยังไม่อ่าน</button>
+          </div>
+
+          <div class="notif-list" id="notif-list"></div>
+
+          <div class="notif-footer">
+            <button type="button" class="notif-text-btn muted" id="clear-notifs-btn">
+              ล้างการแจ้งเตือน
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <a
+        href="/public/_page/profile.html"
+        class="avatar avatar-top"
+        aria-label="My Profile"
+      ></a>
     </div>
   </header>
 
   <div class="page-wrapper map-page">
 
-  
+    <!-- ==================== LEFT SIDEBAR ==================== -->
     <aside class="sidebar-left">
       <nav class="nav-menu">
-        <a href="homepage.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z" />
-          </svg>
+        <a href="/public/_page/homepage.html" class="nav-item">
+          <img src="/public/images/Icon-Feed.png" alt="Feed" class="icon" />
           <span>Feed</span>
         </a>
-        <a href="workoutnote.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="3" width="14" height="18" rx="2" />
-            <path d="M9 7h6M9 11h6M9 15h4" />
-          </svg>
+        <a href="/public/_page/workoutnote.html" class="nav-item">
+          <img
+            src="/public/images/Icon-WorkoutNote.png"
+            alt="Workout Notes"
+            class="icon"
+          />
           <span>Workout Notes</span>
         </a>
-        <a href="chat.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-          </svg>
+        <a href="/public/_page/chat.html" class="nav-item">
+          <img src="/public/images/Icon-Chat.png" alt="Chat" class="icon" />
           <span>Chat</span>
         </a>
-        <a href="gym-map.html" class="nav-item active">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-            <line x1="8" y1="2" x2="8" y2="18" />
-            <line x1="16" y1="6" x2="16" y2="22" />
-          </svg>
+        <a href="/public/_page/gym-map.html" class="nav-item active">
+          <img src="/public/images/Icon-Map.png" alt="Gym Map" class="icon" />
           <span>Gym Map</span>
         </a>
-        <a href="profile.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="10" r="3" />
-            <path d="M6.5 18.5a6.5 6.5 0 0 1 11 0" />
-          </svg>
+        <a href="/public/_page/profile.html" class="nav-item">
+          <img
+            src="/public/images/Icon-Profile.png"
+            alt="My Profile"
+            class="icon"
+          />
           <span>My Profile</span>
         </a>
       </nav>
 
       <div class="sidebar-bottom">
-        <a href="settings.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
+        <a href="/public/_page/settings.html" class="nav-item">
+          <img
+            src="/public/images/Icon-Settings.png"
+            alt="Settings"
+            class="icon"
+          />
           <span>Settings</span>
         </a>
-        <button type="button" id="logout-btn" class="nav-item logout-btn">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
+
+        <a
+          href="/public/_page/loginpage.html"
+          id="logout-btn"
+          class="nav-item logout-btn"
+        >
+          <img
+            src="/public/images/Icon-Logout.png"
+            alt="Logout"
+            class="icon"
+          />
           <span>Logout</span>
-        </button>
+        </a>
       </div>
     </aside>
 
     <!-- ==================== CENTER (Map) ==================== -->
     <main class="map-column">
+      <h1 class="map-page-title">Map</h1>
+
       <div class="card map-box">
         <div id="map-viewport" class="map-viewport">
           <div id="map-canvas" class="map-canvas">
-            <img id="map-img" src="Asset/kmutt-map.png" alt="KMUTT Map" draggable="false" />
+            <img id="map-img" src="/public/images/kmutt-map.png" alt="KMUTT Map" draggable="false" />
             <div id="pins-layer"></div>
           </div>
 
+          <!-- ปุ่มล็อค/ปลดล็อคหมุด มุมซ้ายบน -->
           <div class="lock-controls">
             <button type="button" id="toggle-lock" class="lock-btn">🔒 ล็อคหมุดอยู่</button>
           </div>
 
-    
+          <!-- การ์ดลอยแสดงข้อมูลสถานที่เมื่อกดหมุด (มุมขวาบนตามแบบ) -->
+          <div id="gym-info-card" class="gym-info-card hidden" role="dialog" aria-label="Gym Information">
+            <button type="button" id="close-card-btn" class="close-card-btn" aria-label="Close">✕</button>
+
+            <div class="gym-card-top">
+              <img id="card-thumb" class="gym-card-thumb" src="" alt="Gym thumbnail" />
+              <div class="gym-card-heading">
+                <h2 id="card-name" class="gym-card-title"></h2>
+                <div class="gym-card-rating">
+                  <span class="star-icon">★</span>
+                  <strong id="card-rating">4.8</strong>
+                  <span id="card-reviews" class="review-count">(124 Reviews)</span>
+                </div>
+                <div class="gym-card-status">
+                  <span id="card-open-badge" class="status-open">Open</span>
+                  <span class="status-dot-sep">•</span>
+                  <span id="card-hours">Closes at 9:00 PM</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gym-card-meta">
+              <div class="meta-line">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span id="card-address"></span>
+              </div>
+              <div class="meta-line">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 15" />
+                </svg>
+                <span id="card-distance"></span>
+              </div>
+            </div>
+
+            <div id="card-tags" class="gym-card-tags"></div>
+
+            <div class="gym-card-actions">
+              <button type="button" id="btn-view-details" class="btn-card-primary">View Details</button>
+              <a id="btn-directions" href="#" target="_blank" rel="noopener" class="btn-card-secondary">Directions</a>
+            </div>
+          </div>
+
+          <!-- ปุ่มซูมเข้า-ออก มุมขวาล่าง -->
           <div class="zoom-controls">
             <button type="button" id="zoom-in" title="ซูมเข้า">+</button>
             <button type="button" id="zoom-out" title="ซูมออก">−</button>
             <button type="button" id="zoom-reset" title="รีเซ็ตขนาด">Reset</button>
-          </div>
-
-          <div id="info-bar" class="info-bar hidden">
-            <button type="button" id="close-btn" class="close-btn">✕</button>
-            <h2 id="info-name" class="accent"></h2>
-            <p id="info-detail"></p>
-            <div class="info-footer">
-              <span class="info-time">เวลาเปิด-ปิด: <span id="info-hours"></span></span>
-              <a id="info-link" href="#" target="_blank" class="btn-gmap">เปิดนำทางใน Google Maps ↗</a>
-            </div>
           </div>
         </div>
       </div>
@@ -140,6 +237,47 @@
 
   </div>
 
-  <script src="gym-map.js"></script>
+  <!-- ==================== MODAL: FULL GYM DETAILS ==================== -->
+  <div id="gym-detail-modal" class="gym-modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="gym-detail-modal card">
+      <div class="gym-modal-header">
+        <div>
+          <h2 id="modal-gym-name"></h2>
+          <p id="modal-gym-sub" class="gym-modal-sub"></p>
+        </div>
+        <button type="button" id="close-modal-btn" class="close-modal-btn" aria-label="Close">✕</button>
+      </div>
+
+      <img id="modal-gym-banner" class="gym-modal-banner" src="" alt="Gym banner" />
+
+      <div class="gym-modal-body">
+        <p id="modal-gym-desc" class="gym-modal-desc"></p>
+
+        <div class="gym-modal-grid">
+          <div class="modal-info-box">
+            <span class="modal-info-label">เวลาเปิด-ปิด</span>
+            <strong id="modal-gym-hours"></strong>
+          </div>
+          <div class="modal-info-box">
+            <span class="modal-info-label">ค่าบริการ</span>
+            <strong id="modal-gym-fee"></strong>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-info-label">อุปกรณ์และสิ่งอำนวยความสะดวก</span>
+          <div id="modal-gym-tags" class="gym-card-tags"></div>
+        </div>
+
+        <div class="gym-modal-footer">
+          <button type="button" id="modal-close-footer" class="btn-card-secondary">ปิดหน้าต่าง</button>
+          <a id="modal-gmap-link" href="#" target="_blank" rel="noopener" class="btn-card-primary">เปิดนำทางใน Google Maps ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/public/js/gym-map.js"></script>
+  <script src="/public/js/notifications.js"></script>
 </body>
 </html>

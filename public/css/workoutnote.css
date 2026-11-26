@@ -1,7 +1,8 @@
 /* ==================== VARIABLES & RESET ==================== */
 :root {
-  --bg-main: #141414;          
-  --bg-panel: #1E1E1E;         
+  /* โทนสีหลัก (Dark Mode) - ซิงก์กับ homepage.css */
+  --bg-main: #141414;
+  --bg-panel: #1E1E1E;
   --bg-card: #1E1E1E;
   --bg-input: #141414;
   --border-color: #2E2E2E;
@@ -10,10 +11,24 @@
   --text-main: #E8E8E8;
   --text-muted: #9E9E9E;
   --online-green: #4ADE80;
+
+  /* ตัวแปรโครงสร้าง */
   --radius-card: 10px;
   --topbar-h: 56px;
   --sidebar-l: 270px;
   --sidebar-r: 290px;
+}
+
+/* โทนสีสว่าง (Light Mode) - ซิงก์กับ homepage.css */
+body.light-mode,
+body.light-theme {
+  --bg-main: #F5F5F5;
+  --bg-panel: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-input: #F0F0F0;
+  --border-color: #E0E0E0;
+  --text-main: #1A1A1A;
+  --text-muted: #757575;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +43,7 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-button, input, textarea { font-family: inherit; color: inherit; border: none; outline: none; background: none; }
+button, input, textarea, select { font-family: inherit; color: inherit; border: none; outline: none; background: none; }
 button { cursor: pointer; }
 .accent { color: var(--accent); }
 .hidden { display: none !important; }
@@ -50,10 +65,10 @@ button { cursor: pointer; }
   object-fit: cover;
 }
 
-.icon { width: 18px; height: 18px; flex-shrink: 0; }
-.icon-sm { width: 15px; height: 15px; flex-shrink: 0; }
+.icon { width: 18px; height: 18px; flex-shrink: 0; object-fit: contain; }
+.icon-sm { width: 15px; height: 15px; flex-shrink: 0; object-fit: contain; }
 
-/* ==================== TOP NAVBAR ==================== */
+/* ==================== TOP NAVBAR (ซิงก์กับ homepage.css) ==================== */
 .topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -75,7 +90,14 @@ button { cursor: pointer; }
   justify-self: start;
 }
 
-.brand-icon { width: 169px; height: 26.09px; color: var(--accent); flex-shrink: 0; }
+.brand-icon {
+  width: 169px;
+  height: 26.09px;
+  color: var(--accent);
+  flex-shrink: 0;
+  object-fit: contain;
+  display: block;
+}
 .brand-text { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; color: var(--text-main); }
 
 .search-bar {
@@ -108,7 +130,7 @@ button { cursor: pointer; }
   place-items: center;
   color: var(--text-muted);
   border-radius: 50%;
-  transition: color 0.2s;
+  transition: color 0.2s, background-color 0.2s;
 }
 .icon-btn:hover { color: var(--text-main); }
 
@@ -155,13 +177,38 @@ button { cursor: pointer; }
   padding: 10px 14px;
   border-radius: 8px;
   color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+  font-size: 13px !important;
+  font-weight: 600 !important;
   text-align: left;
   transition: background-color 0.2s, color 0.2s;
 }
+
 .nav-item:hover { background-color: rgba(255, 255, 255, 0.04); color: var(--text-main); }
 .nav-item.active { background-color: var(--accent-soft); color: var(--accent); }
+
+/* เปลี่ยนสีไอคอน (.png) เมื่อ Active เป็นสีส้ม (#E67446) */
+.nav-item.active img.icon {
+  filter: invert(53%) sepia(51%) saturate(2203%) hue-rotate(338deg) brightness(98%) contrast(92%);
+}
+
+/* เปลี่ยนสีไอคอน (.png) เมื่อ Hover เป็นสีขาว */
+.nav-item:hover img.icon {
+  filter: brightness(0) invert(1);
+}
+
+/* Light Mode: ไอคอน .png เป็นสีเทาเข้ม และสีส้มเมื่อ Active/Hover */
+body.light-mode .nav-item img.icon,
+body.light-theme .nav-item img.icon {
+  filter: invert(30%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(50%) contrast(100%);
+}
+
+body.light-mode .nav-item.active img.icon,
+body.light-mode .nav-item:hover img.icon,
+body.light-theme .nav-item.active img.icon,
+body.light-theme .nav-item:hover img.icon {
+  filter: invert(53%) sepia(51%) saturate(2203%) hue-rotate(338deg) brightness(98%) contrast(92%);
+}
 
 .sidebar-bottom {
   border-top: 1px solid var(--border-color);
@@ -172,78 +219,40 @@ button { cursor: pointer; }
 }
 .logout-btn:hover { color: var(--accent); }
 
-/* ==================== CENTER FEED ==================== */
-.feed-column {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 28px 24px 60px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.create-post-card { padding: 14px 16px 12px; }
-.create-post-top { display: flex; align-items: center; gap: 12px; }
-.create-post-top textarea { width: 100%; resize: none; font-size: 12.5px; line-height: 1.5; }
-.create-post-top textarea::placeholder { color: var(--text-muted); }
-
-.post-preview-area { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.preview-chip { font-size: 12px; background-color: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
-.preview-image { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
-
-.create-post-actions { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
-.action-group { display: flex; align-items: center; gap: 18px; }
-.action-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
-.action-btn:hover { color: var(--text-main); }
-
+/* ==================== BUTTONS (SHARED) ==================== */
 .btn-post {
   background-color: var(--accent);
   color: #141414;
   font-weight: 700;
   font-size: 12px;
-  padding: 5px 22px;
+  padding: 7px 20px;
   border-radius: 999px;
   transition: opacity 0.2s, transform 0.1s;
 }
 .btn-post:hover { opacity: 0.9; }
 .btn-post:active { transform: scale(0.97); }
 
-/* ==================== POST CARD ==================== */
-.feed-list { display: flex; flex-direction: column; gap: 16px; }
-.post-card { padding: 16px 18px; }
-
-.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.post-author-info { display: flex; flex-direction: column; line-height: 1.35; }
-.post-author-name { font-size: 12.5px; font-weight: 700; }
-.post-meta { font-size: 10.5px; color: var(--text-muted); }
-
-.post-content { font-size: 12.5px; margin-bottom: 12px; white-space: pre-wrap; }
-.post-tags { display: flex; gap: 8px; margin-bottom: 10px; }
-.post-tag-pill { font-size: 11px; color: var(--accent); background-color: var(--accent-soft); padding: 2px 10px; border-radius: 999px; }
-.post-media { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
-
-.engagement-bar { display: flex; align-items: center; gap: 18px; }
-.engage-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); transition: color 0.2s; }
-.engage-btn:hover { color: var(--text-main); }
-.engage-btn.liked { color: var(--accent); }
-.engage-btn.liked svg { fill: var(--accent); stroke: var(--accent); }
-
-.comments-container { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.comment-item { background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; font-size: 11.5px; }
-.comment-author { color: var(--accent); font-weight: 700; margin-right: 6px; }
-
-.comment-form { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.comment-input { flex: 1; background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; font-size: 12px; }
-.comment-input:focus { border-color: var(--accent); }
-.btn-comment-send { background-color: var(--accent); color: #141414; font-weight: 600; font-size: 12px; padding: 7px 14px; border-radius: 7px; }
-.btn-comment-cancel { background-color: #2B2B2B; color: var(--text-muted); font-size: 12px; padding: 7px 12px; border-radius: 7px; }
+.btn-comment-cancel {
+  background-color: #2B2B2B;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: color 0.2s, background-color 0.2s;
+}
 .btn-comment-cancel:hover { color: var(--text-main); }
+
+body.light-mode .btn-comment-cancel,
+body.light-theme .btn-comment-cancel {
+  background-color: #E4E4E7;
+  color: #52525B;
+}
 
 /* ==================== WORKOUT NOTES PAGE ==================== */
 .workout-notes-column {
   width: 100%;
-  max-width: 880px; 
+  max-width: 880px;
   margin: 0 auto;
   padding: 28px 24px 60px;
   display: flex;
@@ -254,6 +263,7 @@ button { cursor: pointer; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -264,10 +274,21 @@ button { cursor: pointer; }
   letter-spacing: 0.3px;
 }
 
+.notes-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 .notes-actions {
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+/* Filter Button & Dropdown */
+.filter-wrapper {
+  position: relative;
 }
 
 .btn-filter {
@@ -282,152 +303,9 @@ button { cursor: pointer; }
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 .btn-filter:hover { background-color: rgba(255, 255, 255, 0.05); }
-
-.btn-new-note {
-  background-color: var(--accent);
-  color: #141414;
-  padding: 6px 18px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
-}
-.btn-new-note:hover { opacity: 0.9; }
-.btn-new-note:active { transform: scale(0.97); }
-
-.notes-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-.note-card {
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: border-color 0.2s, transform 0.2s;
-  cursor: pointer;
-}
-.note-card:hover { border-color: #444; transform: translateY(-2px); }
-
-.note-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.note-date { font-size: 11.5px; color: var(--text-muted); }
-.btn-more { background: none; color: var(--text-muted); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; transition: background-color 0.2s, color 0.2s; }
-.btn-more:hover { color: var(--text-main); background-color: rgba(255, 255, 255, 0.05); }
-
-.note-title { font-size: 15.5px; font-weight: 700; color: var(--text-main); margin: 4px 0 2px 0; }
-.note-desc { font-size: 13px; color: #D0D0D0; line-height: 1.5; margin: 0; }
-
-
-/* ==================== RIGHT SIDEBAR (Friends) ==================== */
-.sidebar-right {
-  position: sticky;
-  top: var(--topbar-h);
-  height: calc(100vh - var(--topbar-h));
-  background-color: var(--bg-panel);
-  border-left: 1px solid var(--border-color);
-  padding: 28px 18px;
-}
-
-.friends-card {
-  background-color: var(--bg-main);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  padding: 16px;
-}
-
-.widget-title { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-
-.friends-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.friend-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.avatar-wrapper { position: relative; flex-shrink: 0; }
-.online-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background-color: var(--online-green);
-  border: 1.5px solid var(--bg-main);
-  position: absolute;
-  bottom: 0; right: 0;
-}
-.friend-info { display: flex; flex-direction: column; overflow: hidden; line-height: 1.35; }
-.friend-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.friend-status { font-size: 10px; color: var(--text-muted); }
-
-/* ==================== RESPONSIVE ==================== */
-@media (max-width: 1100px) {
-  :root { --sidebar-l: 210px; --sidebar-r: 230px; }
-  .topbar { padding: 0 16px; }
-}
-
-@media (max-width: 900px) {
-  .topbar { grid-template-columns: auto 1fr auto; }
-  .page-wrapper { grid-template-columns: 1fr; }
-  .sidebar-left { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
-  .nav-menu { flex-direction: row; flex-wrap: wrap; }
-  .nav-item { width: auto; }
-  .sidebar-bottom { display: none; }
-  .sidebar-right { display: none; }
-}
-
-@media (max-width: 768px) {
-  .notes-grid { grid-template-columns: 1fr; } /* ให้แสดง Note คอลัมน์เดียวในมือถือ */
-}
-
-/* ==================== PAGE TRANSITION ==================== */
-.topbar { view-transition-name: main-topbar; }
-.sidebar-left { view-transition-name: main-sidebar; }
-
-@view-transition { navigation: auto; }
-
-::view-transition-old(root) { animation: pageFadeOut 0.22s ease forwards; }
-::view-transition-new(root) { animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-@keyframes pageFadeOut {
-  from { opacity: 1; transform: scale(1); }
-  to   { opacity: 0; transform: scale(0.99); }
-}
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-/* ==================== LIGHT THEME SUPPORT ==================== */
-body.light-theme {
-  --bg-main: #F4F5F7;
-  --bg-panel: #FFFFFF;
-  --bg-card: #FFFFFF;
-  --bg-input: #F0F1F3;
-  --border-color: #E0E2E6;
-  --text-main: #18181B;
-  --text-muted: #6E6E77;
-}
-body.light-theme .note-desc { color: #3F3F46; }
-
-/* ==================== NOTES HEADER & FILTER DROPDOWN ==================== */
-.notes-subtitle {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.filter-wrapper {
-  position: relative;
-}
 
 .btn-filter.has-active-filter {
   border-color: var(--accent);
@@ -454,6 +332,11 @@ body.light-theme .note-desc { color: #3F3F46; }
   z-index: 40;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   animation: dropdownFadeIn 0.16s ease forwards;
+}
+
+body.light-mode .filter-dropdown,
+body.light-theme .filter-dropdown {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
 @keyframes dropdownFadeIn {
@@ -563,7 +446,7 @@ body.light-theme .note-desc { color: #3F3F46; }
   background-color: var(--accent-soft);
 }
 
-/* ==================== ACTIVE FILTER BAR ==================== */
+/* Active Filter Chips Bar */
 .active-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -589,12 +472,44 @@ body.light-theme .note-desc { color: #3F3F46; }
   font-weight: 700;
 }
 
-/* ==================== NOTE CARD ENHANCEMENTS ==================== */
+/* New Note Button */
+.btn-new-note {
+  background-color: var(--accent);
+  color: #141414;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-new-note:hover { opacity: 0.9; }
+.btn-new-note:active { transform: scale(0.97); }
+
+/* Notes Grid & Cards */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
 .note-card {
   position: relative;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
 }
-.note-card.is-pinned {
-  border-color: rgba(230, 116, 70, 0.5);
+.note-card:hover { border-color: #444; transform: translateY(-2px); }
+.note-card.is-pinned { border-color: rgba(230, 116, 70, 0.5); }
+
+.note-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .note-meta-left {
@@ -603,6 +518,8 @@ body.light-theme .note-desc { color: #3F3F46; }
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.note-date { font-size: 11.5px; color: var(--text-muted); }
 
 .note-category-pill {
   font-size: 10.5px;
@@ -625,6 +542,18 @@ body.light-theme .note-desc { color: #3F3F46; }
   position: relative;
 }
 
+.btn-more {
+  background: none;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transition: background-color 0.2s, color 0.2s;
+}
+.btn-more:hover { color: var(--text-main); background-color: rgba(255, 255, 255, 0.05); }
+
 .note-dropdown {
   position: absolute;
   top: calc(100% + 4px);
@@ -639,6 +568,11 @@ body.light-theme .note-desc { color: #3F3F46; }
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+body.light-mode .note-dropdown,
+body.light-theme .note-dropdown {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
 .note-dropdown-item {
@@ -663,6 +597,14 @@ body.light-theme .note-desc { color: #3F3F46; }
   background-color: rgba(248, 113, 113, 0.12);
 }
 
+.note-title { font-size: 15.5px; font-weight: 700; color: var(--text-main); margin: 4px 0 2px 0; }
+.note-desc { font-size: 13px; color: #D0D0D0; line-height: 1.5; margin: 0; }
+
+body.light-mode .note-desc,
+body.light-theme .note-desc {
+  color: #3F3F46;
+}
+
 .empty-notes-state {
   grid-column: 1 / -1;
   text-align: center;
@@ -681,7 +623,7 @@ body.light-theme .note-desc { color: #3F3F46; }
   inset: 0;
   background-color: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(4px);
-  z-index: 100;
+  z-index: 1100;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -784,4 +726,169 @@ body.light-theme .note-desc { color: #3F3F46; }
   align-items: center;
   gap: 10px;
   margin-top: 6px;
+}
+
+/* ==================== RIGHT SIDEBAR (Friends) ==================== */
+.sidebar-right {
+  position: sticky;
+  top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--border-color);
+  padding: 28px 18px;
+}
+
+.friends-card {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+
+.widget-title { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+
+.friends-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.friend-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.avatar-wrapper { position: relative; flex-shrink: 0; }
+.online-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background-color: var(--online-green);
+  border: 1.5px solid var(--bg-main);
+  position: absolute;
+  bottom: 0; right: 0;
+}
+.friend-info { display: flex; flex-direction: column; overflow: hidden; line-height: 1.35; }
+.friend-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.friend-status { font-size: 10px; color: var(--text-muted); }
+
+/* ==================== RESPONSIVE (TABLET & DESKTOP SMALL) ==================== */
+@media (max-width: 1100px) {
+  :root { --sidebar-l: 210px; --sidebar-r: 230px; }
+  .topbar { padding: 0 16px; }
+}
+
+@media (max-width: 900px) {
+  .topbar { grid-template-columns: auto 1fr auto; }
+  .page-wrapper { grid-template-columns: 1fr; }
+  .sidebar-left {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .nav-menu { flex-direction: row; flex-wrap: wrap; }
+  .nav-item { width: auto; }
+  .sidebar-bottom { display: none; }
+  .sidebar-right { display: none; }
+}
+
+/* ==================== RESPONSIVE FOR MOBILE (ซิงก์ Logic จาก homepage.css) ==================== */
+@media (max-width: 768px) {
+  /* 1. จัดการ Page Wrapper และเว้นระยะด้านล่างไม่ให้เมนูบังการ์ด */
+  .page-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--topbar-h);
+    padding-bottom: 80px;
+  }
+
+  /* 2. บังคับ Sidebar ไปติดขอบด้านล่างสุดของจอเหมือน homepage.css */
+  .sidebar-left {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border-color);
+    border-right: none;
+    border-bottom: none;
+    padding: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0;
+  }
+
+  .nav-item {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    margin: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+
+  .nav-item span { display: none; }
+  .sidebar-bottom { display: none; }
+
+  /* 3. ปรับพื้นที่ Workout Notes และ Grid ให้เต็มจอ */
+  .workout-notes-column {
+    width: 100%;
+    padding: 16px 12px;
+    margin: 0;
+  }
+
+  .notes-header {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* 4. ปรับแถบ Topbar และโลโก้ให้ตรงกับ homepage.css */
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    padding: 0 16px;
+  }
+
+  .brand-icon {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .search-bar { display: none; }
+  .sidebar-right { display: none; }
+}
+
+/* ==================== PAGE TRANSITION (ซิงก์กับ homepage.css) ==================== */
+.topbar { view-transition-name: main-topbar; }
+.sidebar-left { view-transition-name: main-sidebar; }
+
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: pageFadeOut 0.22s ease forwards; }
+::view-transition-new(root) { animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes pageFadeOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.99); }
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }

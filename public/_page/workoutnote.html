@@ -8,38 +8,91 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/public/css/workoutnote.css" />
+  <link rel="stylesheet" href="/public/css/notifications.css" />
 </head>
 <body>
 
   <!-- ==================== TOP NAVBAR ==================== -->
   <header class="topbar">
-    <a href="homepage.html" class="brand">
-      <img src="Asset/Logo.png" alt="ModGym" class="brand-icon" />
+    <a href="/public/_page/homepage.html" class="brand">
+      <img
+        src="/public/images/Logo.png"
+        alt="ModGym"
+        class="brand-icon"
+        id="main-logo"
+      />
     </a>
 
-    <div class="search-bar">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="7" />
-        <line x1="20" y1="20" x2="16.65" y2="16.65" />
-      </svg>
-      <input type="text" id="search-input" placeholder="Search notes..." autocomplete="off" />
-    </div>
+    <div></div>
 
     <div class="topbar-actions">
-      <button type="button" class="icon-btn" id="theme-btn" aria-label="Theme">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
+      <button
+        type="button"
+        class="icon-btn"
+        id="theme-btn"
+        aria-label="Theme"
+      >
+        <img
+          src="/public/images/Icon-Sun.png"
+          alt="Theme"
+          class="icon-sm theme-icon"
+          id="theme-icon-img"
+        />
       </button>
-      <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-        </svg>
-        <span class="notif-dot"></span>
-      </button>
-      <a href="profile.html" class="avatar avatar-top" aria-label="My Profile"></a>
+
+      <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+      <div class="notif-wrapper" id="notif-wrapper">
+        <button
+          type="button"
+          class="icon-btn"
+          id="notif-btn"
+          aria-label="Notifications"
+          aria-expanded="false"
+        >
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+          </svg>
+          <span class="notif-dot" id="notif-dot"></span>
+        </button>
+
+        <div class="notif-dropdown card hidden" id="notif-dropdown" role="menu">
+          <div class="notif-header">
+            <div class="notif-title-group">
+              <h3>Notifications</h3>
+              <span class="notif-count-pill" id="notif-unread-pill">0</span>
+            </div>
+            <button type="button" class="notif-text-btn" id="mark-all-read-btn">
+              อ่านทั้งหมด
+            </button>
+          </div>
+
+          <div class="notif-tabs" id="notif-tabs">
+            <button type="button" class="notif-tab active" data-filter="all">ทั้งหมด</button>
+            <button type="button" class="notif-tab" data-filter="unread">ยังไม่อ่าน</button>
+          </div>
+
+          <div class="notif-list" id="notif-list"></div>
+
+          <div class="notif-footer">
+            <button type="button" class="notif-text-btn muted" id="clear-notifs-btn">
+              ล้างการแจ้งเตือน
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <a
+        href="/public/_page/profile.html"
+        class="avatar avatar-top"
+        aria-label="My Profile"
+      ></a>
     </div>
   </header>
 
@@ -49,57 +102,55 @@
     <aside class="sidebar-left">
       <nav class="nav-menu">
         <a href="/public/_page/homepage.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z" />
-          </svg>
+          <img src="/public/images/Icon-Feed.png" alt="Feed" class="icon" />
           <span>Feed</span>
         </a>
         <a href="/public/_page/workoutnote.html" class="nav-item active">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="5" y="3" width="14" height="18" rx="2" />
-            <path d="M9 7h6M9 11h6M9 15h4" />
-          </svg>
+          <img
+            src="/public/images/Icon-WorkoutNote.png"
+            alt="Workout Notes"
+            class="icon"
+          />
           <span>Workout Notes</span>
         </a>
         <a href="/public/_page/chat.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-          </svg>
+          <img src="/public/images/Icon-Chat.png" alt="Chat" class="icon" />
           <span>Chat</span>
         </a>
         <a href="/public/_page/gym-map.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-            <line x1="8" y1="2" x2="8" y2="18" />
-            <line x1="16" y1="6" x2="16" y2="22" />
-          </svg>
+          <img src="/public/images/Icon-Map.png" alt="Gym Map" class="icon" />
           <span>Gym Map</span>
         </a>
         <a href="/public/_page/profile.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="10" r="3" />
-            <path d="M6.5 18.5a6.5 6.5 0 0 1 11 0" />
-          </svg>
+          <img
+            src="/public/images/Icon-Profile.png"
+            alt="My Profile"
+            class="icon"
+          />
           <span>My Profile</span>
         </a>
       </nav>
 
       <div class="sidebar-bottom">
         <a href="/public/_page/settings.html" class="nav-item">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
+          <img
+            src="/public/images/Icon-Settings.png"
+            alt="Settings"
+            class="icon"
+          />
           <span>Settings</span>
         </a>
 
-        <a href="/public/_page/loginpage.html" id="logout-btn" class="nav-item logout-btn">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
+        <a
+          href="/public/_page/loginpage.html"
+          id="logout-btn"
+          class="nav-item logout-btn"
+        >
+          <img
+            src="/public/images/Icon-Logout.png"
+            alt="Logout"
+            class="icon"
+          />
           <span>Logout</span>
         </a>
       </div>
@@ -132,19 +183,19 @@
                 <div class="filter-section-title">Sort by</div>
                 <div class="filter-options-list" id="sort-options">
                   <button type="button" class="filter-option active" data-sort="newest">
-                    <span>ใหม่ล่าสุด</span>
+                    <span>Newest</span>
                     <span class="check-mark">✓</span>
                   </button>
                   <button type="button" class="filter-option" data-sort="oldest">
-                    <span>เก่าที่สุด</span>
+                    <span>Oldest</span>
                     <span class="check-mark">✓</span>
                   </button>
                   <button type="button" class="filter-option" data-sort="title-asc">
-                    <span>ชื่อโน้ต (A-Z, ก-ฮ)</span>
+                    <span>Note-Name (A-Z)</span>
                     <span class="check-mark">✓</span>
                   </button>
                   <button type="button" class="filter-option" data-sort="title-desc">
-                    <span>ชื่อโน้ต (Z-A, ฮ-ก)</span>
+                    <span>Note-Name (Z-A)</span>
                     <span class="check-mark">✓</span>
                   </button>
                 </div>
@@ -169,9 +220,9 @@
               <div class="filter-footer">
                 <label class="pin-toggle-label">
                   <input type="checkbox" id="filter-pinned-only" />
-                  <span>เฉพาะที่ปักหมุด (Pinned)</span>
+                  <span>Only (Pinned)</span>
                 </label>
-                <button type="button" class="btn-reset-filter" id="btn-reset-filter">ล้างค่า</button>
+                <button type="button" class="btn-reset-filter" id="btn-reset-filter">Reset</button>
               </div>
             </div>
           </div>
@@ -194,7 +245,7 @@
         <ul id="friends-list" class="friends-list">
           <li class="friend-item">
             <div class="avatar-wrapper">
-              <img src="Asset/user1.png" alt="CEO" class="avatar" />
+              <img src="/public/images/user1.png" alt="CEO" class="avatar" />
             </div>
             <div class="friend-info">
               <span class="friend-name">CEO Mamypoko</span>
@@ -203,7 +254,7 @@
           </li>
           <li class="friend-item">
             <div class="avatar-wrapper">
-              <img src="Asset/user2.png" alt="folklore" class="avatar" />
+              <img src="/public/images/user2.png" alt="folklore" class="avatar" />
               <span class="online-dot"></span>
             </div>
             <div class="friend-info">
@@ -213,7 +264,7 @@
           </li>
           <li class="friend-item">
             <div class="avatar-wrapper">
-              <img src="Asset/user3.png" alt="Chihuahua" class="avatar" />
+              <img src="/public/images/user3.png" alt="Chihuahua" class="avatar" />
             </div>
             <div class="friend-info">
               <span class="friend-name">CHIHUAHUA</span>
@@ -283,13 +334,14 @@
         </label>
 
         <div class="modal-actions">
-          <button type="button" class="btn-comment-cancel" id="btn-cancel-modal">ยกเลิก</button>
-          <button type="submit" class="btn-post" id="btn-save-note">บันทึกโน้ต</button>
+          <button type="button" class="btn-comment-cancel" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn-post" id="btn-save-note">Save</button>
         </div>
       </form>
     </div>
   </div>
 
   <script src="/public/js/workoutnote.js"></script>
+  <script src="/public/js/notifications.js"></script>
 </body>
 </html>
