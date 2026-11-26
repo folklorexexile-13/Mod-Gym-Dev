@@ -1,15 +1,13 @@
-const API_BASE_URL = "http://localhost/modgym/api";
-
-const currentUser = {
-  id: 1,
-  displayName: "folklorexexile",
-  nametag: "@folklorexexile",
+// เก็บข้อมูลผู้ใช้ที่ล็อกอินอยู่จริง (ดึงจาก /session)
+let currentUser = {
+  user_id: null,
+  username: "Member",
+  nametag: "@member",
 };
 
 let postsState = [];
 let friendsState = [
   { id: 2, name: "CEO Mamypoko", status: "ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว", online: false },
-  { id: 1, name: "folklorexexile", status: "ออนไลน์", online: true },
   { id: 3, name: "CHIHUAHUA", status: "ใช้งานล่าสุดเมื่อ 2 นาที", online: false },
 ];
 
@@ -29,9 +27,41 @@ const routineBtn = document.getElementById("routine-btn");
 const postPreviewArea = document.getElementById("post-preview-area");
 const logoutBtn = document.getElementById("logout-btn");
 
+// ==================== SESSION & AUTH ====================
+async function checkAuthSession() {
+  try {
+    const res = await fetch("/session");
+    const data = await res.json();
+
+    if (!res.ok || !data.access) {
+      window.location.href = "/_page/loginpage.html";
+      return;
+    }
+
+    // อัปเดตข้อมูลผู้ใช้ปัจจุบันจากฐานข้อมูล
+    currentUser = {
+      user_id: data.user.user_id,
+      username: data.user.username,
+      nametag: `@${data.user.username.toLowerCase().replace(/\s+/g, "")}`,
+    };
+
+    // ถ้าในหน้า HTML มีแท็กแสดงชื่อผู้ใช้ ให้แสดงชื่อทันที
+    const headerUsername = document.getElementById("header-username");
+    if (headerUsername) {
+      headerUsername.textContent = currentUser.username;
+    }
+
+    // โหลดข้อมูลโพสต์หลังจากยืนยันตัวตนผ่านแล้ว
+    await loadPosts();
+  } catch (err) {
+    console.error("ตรวจสอบ Session ไม่สำเร็จ:", err);
+    window.location.href = "/_page/loginpage.html";
+  }
+}
+
 // ==================== RENDER FUNCTIONS ====================
 function renderFriends(friends) {
-  if (!friendsListEl) return; // ป้องกัน Error ถ้าไม่มีแถบเพื่อน
+  if (!friendsListEl) return;
   friendsListEl.innerHTML = friends
     .map(
       (f) => `
@@ -51,34 +81,39 @@ function renderFriends(friends) {
 }
 
 function renderPosts(posts) {
-  if (!feedContainer) return; // ป้องกัน Error ถ้าไม่มี Feed
+  if (!feedContainer) return;
   if (posts.length === 0) {
     feedContainer.innerHTML = `
       <div class="card post-card" style="text-align:center; color: var(--text-muted);">
-        ไม่พบโพสต์ที่ค้นหา
+        ยังไม่มีโพสต์ในขณะนี้ ลองโพสต์ข้อความแรกของคุณดูสิ!
       </div>`;
     return;
   }
 
   feedContainer.innerHTML = posts
     .map((post) => {
-      const tagsHTML = post.tagGym || post.routine
+      const tagsHTML =
+        post.tagGym || post.routine
           ? `<div class="post-tags">
               ${post.tagGym ? `<span class="post-tag-pill">📍 ${escapeHTML(post.tagGym)}</span>` : ""}
               ${post.routine ? `<span class="post-tag-pill">🏋️ ${escapeHTML(post.routine)}</span>` : ""}
             </div>`
           : "";
 
-      const imageHTML = post.image ? `<img src="${post.image}" alt="Post media" class="post-media" />` : "";
+      const imageHTML = post.image
+        ? `<img src="${post.image}" alt="Post media" class="post-media" />`
+        : "";
 
-      const commentsHTML = post.comments.map(
+      const commentsHTML = post.comments
+        .map(
           (c) => `
           <div class="comment-item">
             <span class="comment-author">${escapeHTML(c.author)}:</span>
             <span>${escapeHTML(c.text)}</span>
           </div>
         `
-        ).join("");
+        )
+        .join("");
 
       return `
         <article class="card post-card" data-post-id="${post.id}">
@@ -117,7 +152,8 @@ function renderPosts(posts) {
           </div>
         </article>
       `;
-    }).join("");
+    })
+    .join("");
 }
 
 function renderDraftPreview() {
@@ -136,23 +172,29 @@ function renderDraftPreview() {
   }
 }
 
-// ==================== API HOOKS ====================
+// ==================== API HOOKS (เชื่อมต่อ Node.js) ====================
 async function loadPosts() {
   try {
-    const res = await fetch("api/posts.php");
+    const res = await fetch("/posts");
+    if (!res.ok) {
+      // กรณียังไม่ได้สร้าง Route /posts ใน server.js ให้แสดงหน้าว่างไว้ก่อน
+      renderPosts([]);
+      return;
+    }
+
     const data = await res.json();
     postsState = data.map((p) => ({
-      id: Number(p.id),
-      authorName: p.authorName,
-      nametag: p.nametag,
-      timeAgo: p.created_at,
+      id: Number(p.post_id),
+      authorName: p.username,
+      nametag: `@${p.username.toLowerCase().replace(/\s+/g, "")}`,
+      timeAgo: new Date(p.created_at).toLocaleString("th-TH"),
       content: p.content,
-      image: p.image_url,
+      image: p.media_url || null,
       tagGym: p.tag_gym || "",
       routine: p.routine || "",
-      likes: Number(p.likes) || 0,
-      isLiked: false,
-      comments: [],
+      likes: Number(p.likes_count) || 0,
+      isLiked: Boolean(p.is_liked),
+      comments: p.comments || [],
     }));
     renderPosts(getFilteredPosts());
   } catch (err) {
@@ -160,16 +202,26 @@ async function loadPosts() {
   }
 }
 
-async function handleCreatePost(content, photoFile, gymTag, routine) {
-  const formData = new FormData();
-  formData.append("user_id", currentUser.id);
-  formData.append("content", content);
-  formData.append("tag_gym", gymTag);
-  formData.append("routine", routine);
-  if (photoFile) formData.append("photo", photoFile);
+async function handleCreatePost(content, gymTag, routine) {
+  try {
+    const res = await fetch("/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: content,
+        tag_gym: gymTag,
+        routine: routine,
+      }),
+    });
 
-  await fetch("api/posts.php", { method: "POST", body: formData });
-  await loadPosts();
+    if (res.ok) {
+      await loadPosts();
+    } else {
+      alert("ไม่สามารถสร้างโพสต์ได้ (ตรวจสอบว่าสร้าง API /posts ใน server.js แล้วหรือยัง)");
+    }
+  } catch (err) {
+    console.error("สร้างโพสต์ไม่สำเร็จ:", err);
+  }
 }
 
 async function handleToggleLike(postId) {
@@ -178,13 +230,23 @@ async function handleToggleLike(postId) {
   target.isLiked = !target.isLiked;
   target.likes += target.isLiked ? 1 : -1;
   renderPosts(getFilteredPosts());
+
+  // ส่งอัปเดตไปหลังบ้าน (ถ้าสร้าง Route /posts/:id/like แล้ว)
+  await fetch(`/posts/${postId}/like`, { method: "POST" }).catch(() => {});
 }
 
 async function handleAddComment(postId, text) {
   const target = postsState.find((p) => p.id === postId);
   if (!target) return;
-  target.comments.push({ author: currentUser.displayName, text });
+  target.comments.push({ author: currentUser.username, text });
   renderPosts(getFilteredPosts());
+
+  // ส่งอัปเดตไปหลังบ้าน (ถ้าสร้าง Route /posts/:id/comments แล้ว)
+  await fetch(`/posts/${postId}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ comment_text: text }),
+  }).catch(() => {});
 }
 
 function getFilteredPosts() {
@@ -199,7 +261,7 @@ function getFilteredPosts() {
   );
 }
 
-// ==================== EVENT LISTENERS (ใส่ if ป้องกัน Error) ====================
+// ==================== EVENT LISTENERS ====================
 if (searchInput) {
   searchInput.addEventListener("input", () => {
     renderPosts(getFilteredPosts());
@@ -248,7 +310,7 @@ if (createPostForm) {
     const content = postInput.value.trim();
     if (!content && !draftPhotoUrl) return;
 
-    await handleCreatePost(content, photoUpload.files[0], draftGymTag, draftRoutine);
+    await handleCreatePost(content, draftGymTag, draftRoutine);
 
     postInput.value = "";
     postInput.style.height = "auto";
@@ -296,12 +358,20 @@ if (feedContainer) {
     if (!text) return;
 
     await handleAddComment(postId, text);
+    input.value = "";
   });
 }
 
 if (logoutBtn) {
-  logoutBtn.addEventListener("click", () => {
-    window.location.href = "login.html";
+  logoutBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    try {
+      await fetch("/logout", { method: "POST" });
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      window.location.href = "/_page/loginpage.html";
+    }
   });
 }
 
@@ -313,40 +383,4 @@ function escapeHTML(str) {
 
 // ==================== INIT ====================
 renderFriends(friendsState);
-loadPosts(); 
-
-// ==================== THEME TOGGLE (LIGHT/DARK MODE) ====================
-const themeBtn = document.getElementById("theme-btn");
-const themeIconImg = document.getElementById("theme-icon-img");
-const mainLogo = document.getElementById("main-logo");
-
-const currentTheme = localStorage.getItem("modgym_theme");
-if (currentTheme === "light") {
-  document.body.classList.add("light-mode");
-  setLightModeAssets();
-} else {
-  setDarkModeAssets();
-}
-
-if (themeBtn) {
-  themeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("light-mode");
-    if (document.body.classList.contains("light-mode")) {
-      localStorage.setItem("modgym_theme", "light");
-      setLightModeAssets();
-    } else {
-      localStorage.setItem("modgym_theme", "dark");
-      setDarkModeAssets();
-    }
-  });
-}
-
-function setLightModeAssets() {
-  if (themeIconImg) themeIconImg.src = "/public/images/Icon-Moon.png";
-  if (mainLogo) mainLogo.src = "/public/images/Logo-ModGYM-Light.png"; 
-}
-
-function setDarkModeAssets() {
-  if (themeIconImg) themeIconImg.src = "/public/images/Icon-Sun.png";
-  if (mainLogo) mainLogo.src = "/public/images/Logo.png";
-}
+checkAuthSession(); // เช็กสิทธิ์ก่อนโหลดโพสต์

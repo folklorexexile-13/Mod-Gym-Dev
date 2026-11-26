@@ -11,11 +11,11 @@
       rel="stylesheet"
     />
     <!-- ลิงก์ CSS หลัก (สำหรับ Topbar, Sidebar, โครงสร้าง) -->
-    <link rel="stylesheet" href="/public/css/homepage.css" />
+    <link rel="stylesheet" href="/css/homepage.css" />
     <!-- ลิงก์ CSS เฉพาะเนื้อหาตรงกลางหน้า Profile -->
-    <link rel="stylesheet" href="/public/css/profile.css" />
-    <link rel="stylesheet" href="/public/css/notifications.css" />
-    <script src="/public/js/notifications.js"></script>
+    <link rel="stylesheet" href="/css/profile.css" />
+    <link rel="stylesheet" href="/css/notifications.css" />
+    <script src="/js/notifications.js"></script>
   </head>
   <body>
     <!-- ==================== 1. TOP NAVBAR (จาก Homepage) ==================== -->
@@ -85,26 +85,42 @@
             <span class="notif-dot" id="notif-dot"></span>
           </button>
 
-          <div class="notif-dropdown card hidden" id="notif-dropdown" role="menu">
+          <div
+            class="notif-dropdown card hidden"
+            id="notif-dropdown"
+            role="menu"
+          >
             <div class="notif-header">
               <div class="notif-title-group">
                 <h3>Notifications</h3>
                 <span class="notif-count-pill" id="notif-unread-pill">0</span>
               </div>
-              <button type="button" class="notif-text-btn" id="mark-all-read-btn">
+              <button
+                type="button"
+                class="notif-text-btn"
+                id="mark-all-read-btn"
+              >
                 อ่านทั้งหมด
               </button>
             </div>
 
             <div class="notif-tabs" id="notif-tabs">
-              <button type="button" class="notif-tab active" data-filter="all">ทั้งหมด</button>
-              <button type="button" class="notif-tab" data-filter="unread">ยังไม่อ่าน</button>
+              <button type="button" class="notif-tab active" data-filter="all">
+                ทั้งหมด
+              </button>
+              <button type="button" class="notif-tab" data-filter="unread">
+                ยังไม่อ่าน
+              </button>
             </div>
 
             <div class="notif-list" id="notif-list"></div>
 
             <div class="notif-footer">
-              <button type="button" class="notif-text-btn muted" id="clear-notifs-btn">
+              <button
+                type="button"
+                class="notif-text-btn muted"
+                id="clear-notifs-btn"
+              >
                 ล้างการแจ้งเตือน
               </button>
             </div>
@@ -275,10 +291,8 @@
         </div>
       </main>
 
-      <!-- (ซ่อน Sidebar ขวาไว้ในหน้า Profile เพราะไม่ได้ใช้งาน) -->
     </div>
-
-    <!-- ลิงก์ไฟล์ JS เพื่อให้ปุ่ม Light/Dark Mode ใช้งานได้ -->
-    <script src="/public/js/homepage.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/profile.js"></script>
   </body>
 </html>

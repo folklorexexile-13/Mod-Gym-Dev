@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    registerForm.addEventListener('submit', (e) => {
+    registerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         errorMessage.textContent = '';
 
@@ -40,6 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = emailInput.value.trim();
         const password = passwordInput.value;
         const confirmPassword = confirmPasswordInput.value;
+
+        if (!displayName || !email || !password) {
+            errorMessage.textContent = 'กรุณากรอกข้อมูลให้ครบทุกช่อง';
+            return;
+        }
 
         if (password.length < 6) {
             errorMessage.textContent = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
@@ -53,27 +58,31 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // สร้าง tag เริ่มต้นจาก Display Name และอัปเดตโปรไฟล์เริ่มต้นใน localStorage
-        const baseHandle = displayName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'member';
-        const existingProfile = JSON.parse(localStorage.getItem('modgym_profile')) || {};
+        try {
+            // ส่งค่า displayName ไปในฟิลด์ username ให้ตรงกับที่ server.js รอรับ
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: displayName,
+                    email: email,
+                    password: password
+                })
+            });
 
-        const newProfile = {
-            displayName: existingProfile.displayName || displayName,
-            nameTag: existingProfile.nameTag || `@${baseHandle}`,
-            weight: existingProfile.weight || '70',
-            height: existingProfile.height || '175',
-            location: existingProfile.location || 'Bangkok, TH',
-            avatar: existingProfile.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-            lastUpdate: new Date().toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            })
-        };
+            const data = await response.json();
 
-        localStorage.setItem('modgym_profile', JSON.stringify(newProfile));
-        localStorage.setItem('modgym_logged_in_user', email);
-
-        window.location.href = 'homepage.html';
+            if (response.ok && data.access === true) {
+                alert('สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ');
+                window.location.href = '/_page/loginpage.html';
+            } else {
+                errorMessage.textContent = data.message || 'ไม่สามารถสมัครสมาชิกได้';
+            }
+        } catch (error) {
+            console.error('Register error:', error);
+            errorMessage.textContent = 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ในขณะนี้';
+        }
     });
 });

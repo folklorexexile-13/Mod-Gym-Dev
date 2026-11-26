@@ -1,347 +1,476 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModGym | Mod IRON - Workout Notes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/public/css/workoutnote.css" />
-  <link rel="stylesheet" href="/public/css/notifications.css" />
-</head>
-<body>
-
-  <!-- ==================== TOP NAVBAR ==================== -->
-  <header class="topbar">
-    <a href="/public/_page/homepage.html" class="brand">
-      <img
-        src="/public/images/Logo.png"
-        alt="ModGym"
-        class="brand-icon"
-        id="main-logo"
-      />
-    </a>
-
-    <div></div>
-
-    <div class="topbar-actions">
-      <button
-        type="button"
-        class="icon-btn"
-        id="theme-btn"
-        aria-label="Theme"
-      >
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModGym | Mod IRON - Workout Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/workoutnote.css" />
+    <link rel="stylesheet" href="../css/notifications.css" />
+  </head>
+  <body>
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="topbar">
+      <a href="../_page/homepage.html" class="brand">
         <img
-          src="/public/images/Icon-Sun.png"
-          alt="Theme"
-          class="icon-sm theme-icon"
-          id="theme-icon-img"
+          src="../images/Logo.png"
+          alt="ModGym"
+          class="brand-icon"
+          id="main-logo"
         />
-      </button>
+      </a>
 
-      <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
-      <div class="notif-wrapper" id="notif-wrapper">
+      <div></div>
+
+      <div class="topbar-actions">
         <button
           type="button"
           class="icon-btn"
-          id="notif-btn"
-          aria-label="Notifications"
-          aria-expanded="false"
+          id="theme-btn"
+          aria-label="Theme"
         >
-          <svg
-            class="icon-sm"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-          </svg>
-          <span class="notif-dot" id="notif-dot"></span>
+          <img
+            src="../images/Icon-Sun.png"
+            alt="Theme"
+            class="icon-sm theme-icon"
+            id="theme-icon-img"
+          />
         </button>
 
-        <div class="notif-dropdown card hidden" id="notif-dropdown" role="menu">
-          <div class="notif-header">
-            <div class="notif-title-group">
-              <h3>Notifications</h3>
-              <span class="notif-count-pill" id="notif-unread-pill">0</span>
+        <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+        <div class="notif-wrapper" id="notif-wrapper">
+          <button
+            type="button"
+            class="icon-btn"
+            id="notif-btn"
+            aria-label="Notifications"
+            aria-expanded="false"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+
+          <div
+            class="notif-dropdown card hidden"
+            id="notif-dropdown"
+            role="menu"
+          >
+            <div class="notif-header">
+              <div class="notif-title-group">
+                <h3>Notifications</h3>
+                <span class="notif-count-pill" id="notif-unread-pill">0</span>
+              </div>
+              <button
+                type="button"
+                class="notif-text-btn"
+                id="mark-all-read-btn"
+              >
+                อ่านทั้งหมด
+              </button>
             </div>
-            <button type="button" class="notif-text-btn" id="mark-all-read-btn">
-              อ่านทั้งหมด
-            </button>
-          </div>
 
-          <div class="notif-tabs" id="notif-tabs">
-            <button type="button" class="notif-tab active" data-filter="all">ทั้งหมด</button>
-            <button type="button" class="notif-tab" data-filter="unread">ยังไม่อ่าน</button>
-          </div>
+            <div class="notif-tabs" id="notif-tabs">
+              <button type="button" class="notif-tab active" data-filter="all">
+                ทั้งหมด
+              </button>
+              <button type="button" class="notif-tab" data-filter="unread">
+                ยังไม่อ่าน
+              </button>
+            </div>
 
-          <div class="notif-list" id="notif-list"></div>
+            <div class="notif-list" id="notif-list"></div>
 
-          <div class="notif-footer">
-            <button type="button" class="notif-text-btn muted" id="clear-notifs-btn">
-              ล้างการแจ้งเตือน
-            </button>
+            <div class="notif-footer">
+              <button
+                type="button"
+                class="notif-text-btn muted"
+                id="clear-notifs-btn"
+              >
+                ล้างการแจ้งเตือน
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <a
-        href="/public/_page/profile.html"
-        class="avatar avatar-top"
-        aria-label="My Profile"
-      ></a>
-    </div>
-  </header>
-
-  <div class="page-wrapper">
-
-    <!-- ==================== LEFT SIDEBAR ==================== -->
-    <aside class="sidebar-left">
-      <nav class="nav-menu">
-        <a href="/public/_page/homepage.html" class="nav-item">
-          <img src="/public/images/Icon-Feed.png" alt="Feed" class="icon" />
-          <span>Feed</span>
-        </a>
-        <a href="/public/_page/workoutnote.html" class="nav-item active">
-          <img
-            src="/public/images/Icon-WorkoutNote.png"
-            alt="Workout Notes"
-            class="icon"
-          />
-          <span>Workout Notes</span>
-        </a>
-        <a href="/public/_page/chat.html" class="nav-item">
-          <img src="/public/images/Icon-Chat.png" alt="Chat" class="icon" />
-          <span>Chat</span>
-        </a>
-        <a href="/public/_page/gym-map.html" class="nav-item">
-          <img src="/public/images/Icon-Map.png" alt="Gym Map" class="icon" />
-          <span>Gym Map</span>
-        </a>
-        <a href="/public/_page/profile.html" class="nav-item">
-          <img
-            src="/public/images/Icon-Profile.png"
-            alt="My Profile"
-            class="icon"
-          />
-          <span>My Profile</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <a href="/public/_page/settings.html" class="nav-item">
-          <img
-            src="/public/images/Icon-Settings.png"
-            alt="Settings"
-            class="icon"
-          />
-          <span>Settings</span>
-        </a>
 
         <a
-          href="/public/_page/loginpage.html"
-          id="logout-btn"
-          class="nav-item logout-btn"
-        >
-          <img
-            src="/public/images/Icon-Logout.png"
-            alt="Logout"
-            class="icon"
-          />
-          <span>Logout</span>
-        </a>
+          href="../_page/profile.html"
+          class="avatar avatar-top"
+          aria-label="My Profile"
+        ></a>
       </div>
-    </aside>
+    </header>
 
-    <!-- ==================== CENTER (Workout Notes) ==================== -->
-    <main class="workout-notes-column">
+    <div class="page-wrapper">
+      <!-- ==================== LEFT SIDEBAR ==================== -->
+      <aside class="sidebar-left">
+        <nav class="nav-menu">
+          <a href="../_page/homepage.html" class="nav-item">
+            <img src="../images/Icon-Feed.png" alt="Feed" class="icon" />
+            <span>Feed</span>
+          </a>
+          <a href="../_page/workoutnote.html" class="nav-item active">
+            <img
+              src="../images/Icon-WorkoutNote.png"
+              alt="Workout Notes"
+              class="icon"
+            />
+            <span>Workout Notes</span>
+          </a>
+          <a href="../_page/chat.html" class="nav-item">
+            <img src="../images/Icon-Chat.png" alt="Chat" class="icon" />
+            <span>Chat</span>
+          </a>
+          <a href="../_page/gym-map.html" class="nav-item">
+            <img src="../images/Icon-Map.png" alt="Gym Map" class="icon" />
+            <span>Gym Map</span>
+          </a>
+          <a href="../_page/profile.html" class="nav-item">
+            <img
+              src="../images/Icon-Profile.png"
+              alt="My Profile"
+              class="icon"
+            />
+            <span>My Profile</span>
+          </a>
+        </nav>
 
-      <!-- Header ของ Workout Notes -->
-      <header class="notes-header">
-        <div>
-          <h1>Workout Notes</h1>
-          <p class="notes-subtitle" id="notes-count-label">3 notes</p>
+        <div class="sidebar-bottom">
+          <a href="../_page/settings.html" class="nav-item">
+            <img
+              src="../images/Icon-Settings.png"
+              alt="Settings"
+              class="icon"
+            />
+            <span>Settings</span>
+          </a>
+
+          <a
+            href="../_page/loginpage.html"
+            id="logout-btn"
+            class="nav-item logout-btn"
+          >
+            <img
+              src="../images/Icon-Logout.png"
+              alt="Logout"
+              class="icon"
+            />
+            <span>Logout</span>
+          </a>
         </div>
+      </aside>
 
-        <div class="notes-actions">
-          <!-- ปุ่ม Filter + Dropdown -->
-          <div class="filter-wrapper" id="filter-wrapper">
-            <button type="button" class="btn-filter" id="btn-filter" aria-expanded="false">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-              </svg>
-              <span>Filter</span>
-              <span class="filter-badge hidden" id="filter-badge"></span>
+      <!-- ==================== CENTER (Workout Notes) ==================== -->
+      <main class="workout-notes-column">
+        <!-- Header ของ Workout Notes -->
+        <header class="notes-header">
+          <div>
+            <h1>Workout Notes</h1>
+            <p class="notes-subtitle" id="notes-count-label">3 notes</p>
+          </div>
+
+          <div class="notes-actions">
+            <!-- ปุ่ม Filter + Dropdown -->
+            <div class="filter-wrapper" id="filter-wrapper">
+              <button
+                type="button"
+                class="btn-filter"
+                id="btn-filter"
+                aria-expanded="false"
+              >
+                <svg
+                  class="icon-sm"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polygon
+                    points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"
+                  ></polygon>
+                </svg>
+                <span>Filter</span>
+                <span class="filter-badge hidden" id="filter-badge"></span>
+              </button>
+
+              <!-- Dropdown Menu สำหรับ Sort & Filter -->
+              <div class="filter-dropdown card hidden" id="filter-dropdown">
+                <div class="filter-section">
+                  <div class="filter-section-title">Sort by</div>
+                  <div class="filter-options-list" id="sort-options">
+                    <button
+                      type="button"
+                      class="filter-option active"
+                      data-sort="newest"
+                    >
+                      <span>Newest</span>
+                      <span class="check-mark">✓</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-option"
+                      data-sort="oldest"
+                    >
+                      <span>Oldest</span>
+                      <span class="check-mark">✓</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-option"
+                      data-sort="title-asc"
+                    >
+                      <span>Note-Name (A-Z)</span>
+                      <span class="check-mark">✓</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-option"
+                      data-sort="title-desc"
+                    >
+                      <span>Note-Name (Z-A)</span>
+                      <span class="check-mark">✓</span>
+                    </button>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="filter-section">
+                  <div class="filter-section-title">Category</div>
+                  <div class="filter-chips" id="category-filter-chips">
+                    <button
+                      type="button"
+                      class="filter-chip active"  
+                      data-category="all"
+                    >
+                      All
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-category="Leg"
+                    >
+                      Leg
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-category="Push"
+                    >
+                      Push
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-category="Pull"
+                    >
+                      Pull
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-category="Cardio"
+                    >
+                      Cardio
+                    </button>
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-category="General"
+                    >
+                      General
+                    </button>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="filter-footer">
+                  <label class="pin-toggle-label">
+                    <input type="checkbox" id="filter-pinned-only" />
+                    <span>Only (Pinned)</span>
+                  </label>
+                  <button
+                    type="button"
+                    class="btn-reset-filter"
+                    id="btn-reset-filter"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-new-note" id="btn-new-note">
+              + New Note
             </button>
-
-            <!-- Dropdown Menu สำหรับ Sort & Filter -->
-            <div class="filter-dropdown card hidden" id="filter-dropdown">
-              <div class="filter-section">
-                <div class="filter-section-title">Sort by</div>
-                <div class="filter-options-list" id="sort-options">
-                  <button type="button" class="filter-option active" data-sort="newest">
-                    <span>Newest</span>
-                    <span class="check-mark">✓</span>
-                  </button>
-                  <button type="button" class="filter-option" data-sort="oldest">
-                    <span>Oldest</span>
-                    <span class="check-mark">✓</span>
-                  </button>
-                  <button type="button" class="filter-option" data-sort="title-asc">
-                    <span>Note-Name (A-Z)</span>
-                    <span class="check-mark">✓</span>
-                  </button>
-                  <button type="button" class="filter-option" data-sort="title-desc">
-                    <span>Note-Name (Z-A)</span>
-                    <span class="check-mark">✓</span>
-                  </button>
-                </div>
-              </div>
-
-              <hr class="divider" />
-
-              <div class="filter-section">
-                <div class="filter-section-title">Category</div>
-                <div class="filter-chips" id="category-filter-chips">
-                  <button type="button" class="filter-chip active" data-category="all">All</button>
-                  <button type="button" class="filter-chip" data-category="Leg">Leg</button>
-                  <button type="button" class="filter-chip" data-category="Push">Push</button>
-                  <button type="button" class="filter-chip" data-category="Pull">Pull</button>
-                  <button type="button" class="filter-chip" data-category="Cardio">Cardio</button>
-                  <button type="button" class="filter-chip" data-category="General">General</button>
-                </div>
-              </div>
-
-              <hr class="divider" />
-
-              <div class="filter-footer">
-                <label class="pin-toggle-label">
-                  <input type="checkbox" id="filter-pinned-only" />
-                  <span>Only (Pinned)</span>
-                </label>
-                <button type="button" class="btn-reset-filter" id="btn-reset-filter">Reset</button>
-              </div>
-            </div>
           </div>
+        </header>
 
-          <button type="button" class="btn-new-note" id="btn-new-note">+ New Note</button>
+        <!-- แถบแสดงตัวกรองที่กำลังใช้งานอยู่ -->
+        <div class="active-filter-bar hidden" id="active-filter-bar"></div>
+
+        <!-- พื้นที่แสดงการ์ด Note (Render ผ่าน JS) -->
+        <div class="notes-grid" id="notes-grid"></div>
+      </main>
+
+      <!-- ==================== RIGHT SIDEBAR (Friends) ==================== -->
+      <aside class="sidebar-right">
+        <div class="friends-card">
+          <h2 class="widget-title">Friends</h2>
+          <ul id="friends-list" class="friends-list">
+            <li class="friend-item">
+              <div class="avatar-wrapper">
+                <img src="../images/user1.png" alt="CEO" class="avatar" />
+              </div>
+              <div class="friend-info">
+                <span class="friend-name">CEO Mamypoko</span>
+                <span class="friend-status">ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว</span>
+              </div>
+            </li>
+            <li class="friend-item">
+              <div class="avatar-wrapper">
+                <img
+                  src="../images/user2.png"
+                  alt="folklore"
+                  class="avatar"
+                />
+                <span class="online-dot"></span>
+              </div>
+              <div class="friend-info">
+                <span class="friend-name">folklorexexile</span>
+                <span class="friend-status" style="color: var(--online-green)"
+                  >ออนไลน์</span
+                >
+              </div>
+            </li>
+            <li class="friend-item">
+              <div class="avatar-wrapper">
+                <img
+                  src="../images/user3.png"
+                  alt="Chihuahua"
+                  class="avatar"
+                />
+              </div>
+              <div class="friend-info">
+                <span class="friend-name">CHIHUAHUA</span>
+                <span class="friend-status">ใช้งานล่าสุดเมื่อ 2 นาที</span>
+              </div>
+            </li>
+          </ul>
         </div>
-      </header>
-
-      <!-- แถบแสดงตัวกรองที่กำลังใช้งานอยู่ -->
-      <div class="active-filter-bar hidden" id="active-filter-bar"></div>
-
-      <!-- พื้นที่แสดงการ์ด Note (Render ผ่าน JS) -->
-      <div class="notes-grid" id="notes-grid"></div>
-    </main>
-
-    <!-- ==================== RIGHT SIDEBAR (Friends) ==================== -->
-    <aside class="sidebar-right">
-      <div class="friends-card">
-        <h2 class="widget-title">Friends</h2>
-        <ul id="friends-list" class="friends-list">
-          <li class="friend-item">
-            <div class="avatar-wrapper">
-              <img src="/public/images/user1.png" alt="CEO" class="avatar" />
-            </div>
-            <div class="friend-info">
-              <span class="friend-name">CEO Mamypoko</span>
-              <span class="friend-status">ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว</span>
-            </div>
-          </li>
-          <li class="friend-item">
-            <div class="avatar-wrapper">
-              <img src="/public/images/user2.png" alt="folklore" class="avatar" />
-              <span class="online-dot"></span>
-            </div>
-            <div class="friend-info">
-              <span class="friend-name">folklorexexile</span>
-              <span class="friend-status" style="color: var(--online-green);">ออนไลน์</span>
-            </div>
-          </li>
-          <li class="friend-item">
-            <div class="avatar-wrapper">
-              <img src="/public/images/user3.png" alt="Chihuahua" class="avatar" />
-            </div>
-            <div class="friend-info">
-              <span class="friend-name">CHIHUAHUA</span>
-              <span class="friend-status">ใช้งานล่าสุดเมื่อ 2 นาที</span>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </aside>
-
-  </div>
-
-  <!-- ==================== MODAL: CREATE / EDIT NOTE ==================== -->
-  <div class="modal-overlay hidden" id="note-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="note-modal card">
-      <div class="modal-header">
-        <h2 id="modal-title">New Workout Note</h2>
-        <button type="button" class="btn-close-modal" id="btn-close-modal" aria-label="Close">✕</button>
-      </div>
-
-      <form id="note-form" class="note-form">
-        <input type="hidden" id="note-id-input" />
-
-        <div class="form-group">
-          <label for="note-title-input">หัวข้อการฝึก (Title) <span class="accent">*</span></label>
-          <input
-            type="text"
-            id="note-title-input"
-            class="modal-input"
-            placeholder="เช่น Leg Day, Push Day, Chest & Triceps..."
-            required
-          />
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="note-category-input">หมวดหมู่ (Category)</label>
-            <select id="note-category-input" class="modal-input">
-              <option value="Leg">Leg</option>
-              <option value="Push">Push</option>
-              <option value="Pull">Pull</option>
-              <option value="Cardio">Cardio</option>
-              <option value="General">General</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="note-date-input">วันที่ (Date)</label>
-            <input type="date" id="note-date-input" class="modal-input" required />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="note-desc-input">รายละเอียดท่าเล่น / บันทึก (Description) <span class="accent">*</span></label>
-          <textarea
-            id="note-desc-input"
-            class="modal-input modal-textarea"
-            rows="4"
-            placeholder="จดท่าออกกำลังกาย น้ำหนัก จำนวนเซต หรือความรู้สึกหลังเล่น..."
-            required
-          ></textarea>
-        </div>
-
-        <label class="pin-toggle-label modal-pin-row">
-          <input type="checkbox" id="note-pin-input" />
-          <span>ปักหมุดโน้ตนี้ไว้ด้านบนสุด</span>
-        </label>
-
-        <div class="modal-actions">
-          <button type="button" class="btn-comment-cancel" id="btn-cancel-modal">Cancel</button>
-          <button type="submit" class="btn-post" id="btn-save-note">Save</button>
-        </div>
-      </form>
+      </aside>
     </div>
-  </div>
 
-  <script src="/public/js/workoutnote.js"></script>
-  <script src="/public/js/notifications.js"></script>
-</body>
+    <!-- ==================== MODAL: CREATE / EDIT NOTE ==================== -->
+    <div
+      class="modal-overlay hidden"
+      id="note-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="note-modal card">
+        <div class="modal-header">
+          <h2 id="modal-title">New Workout Note</h2>
+          <button
+            type="button"
+            class="btn-close-modal"
+            id="btn-close-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form id="note-form" class="note-form">
+          <input type="hidden" id="note-id-input" />
+
+          <div class="form-group">
+            <label for="note-title-input"
+              >หัวข้อการฝึก (Title) <span class="accent">*</span></label
+            >
+            <input
+              type="text"
+              id="note-title-input"
+              class="modal-input"
+              placeholder="เช่น Leg Day, Push Day, Chest & Triceps..."
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="note-category-input">หมวดหมู่ (Category)</label>
+              <select id="note-category-input" class="modal-input">
+                <option value="Leg">Leg</option>
+                <option value="Push">Push</option>
+                <option value="Pull">Pull</option>
+                <option value="Cardio">Cardio</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="note-date-input">วันที่ (Date)</label>
+              <input
+                type="date"
+                id="note-date-input"
+                class="modal-input"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note-desc-input"
+              >รายละเอียดท่าเล่น / บันทึก (Description)
+              <span class="accent">*</span></label
+            >
+            <textarea
+              id="note-desc-input"
+              class="modal-input modal-textarea"
+              rows="4"
+              placeholder="จดท่าออกกำลังกาย น้ำหนัก จำนวนเซต หรือความรู้สึกหลังเล่น..."
+              required
+            ></textarea>
+          </div>
+
+          <label class="pin-toggle-label modal-pin-row">
+            <input type="checkbox" id="note-pin-input" />
+            <span>ปักหมุดโน้ตนี้ไว้ด้านบนสุด</span>
+          </label>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn-comment-cancel"
+              id="btn-cancel-modal"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-post" id="btn-save-note">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="/js/theme.js"></script>
+    <script src="/js/workoutnote.js"></script>
+    <script src="/js/notifications.js"></script>
+  </body>
 </html>

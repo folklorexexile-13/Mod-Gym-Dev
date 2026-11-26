@@ -1,36 +1,159 @@
-const defaultProfile = {
-    displayName: 'lavidchawan',
-    nameTag: '@chawan',
-    weight: '80',
-    height: '200',
-    location: 'Bangkok, TH',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-    lastUpdate: 'Nov 10, 2026'
-};
-
+let currentProfileData = {};
 let currentAvatarBase64 = '';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     if (window.lucide) {
         lucide.createIcons();
     }
 
-    loadProfileData();
+    // 1. ตรวจสอบสิทธิ์การเข้าใช้งานก่อน ถ้ายังไม่ล็อกอินให้ดีดกลับหน้า Login
+    const isAuth = await checkAuthSession();
+    if (!isAuth) return;
+
+    // 2. โหลดข้อมูลโปรไฟล์จากฐานข้อมูลและ LocalStorage
+    await loadProfileData();
+    // 3. ดึงโน้ตล่าสุดจากฐานข้อมูลมาแสดงในหน้าโปรไฟล์
+    await loadLatestWorkoutNote();
+    
     renderHeatmap();
     initEditModal();
 });
 
-function loadProfileData() {
-    const savedData = JSON.parse(localStorage.getItem('modgym_profile')) || defaultProfile;
-
-    document.getElementById('profileDisplayName').innerText = savedData.displayName;
-    document.getElementById('profileNameTag').innerText = savedData.nameTag;
-    document.getElementById('profileWeight').innerText = savedData.weight;
-    document.getElementById('profileHeight').innerText = savedData.height;
-    document.getElementById('profileLocation').innerText = savedData.location;
-    document.getElementById('profileAvatar').src = savedData.avatar;
+// ==================== เช็ก Session ====================
+async function checkAuthSession() {
+    try {
+        const res = await fetch("/session");
+        const data = await res.json();
+        if (!res.ok || !data.access) {
+            window.location.href = "/_page/loginpage.html";
+            return false;
+        }
+        return true;
+    } catch (err) {
+        window.location.href = "/_page/loginpage.html";
+        return false;
+    }
 }
 
+// ==================== ดึงข้อมูลมาแสดง ====================
+async function loadProfileData() {
+    try {
+        // ดึง ชื่อ และ Bio(Location) จากฐานข้อมูล MySQL
+        const response = await fetch('/profile');
+        const data = await response.json();
+
+        if (response.ok && data.access) {
+            const dbUser = data.user;
+
+            // ดึง น้ำหนัก ส่วนสูง และรูปภาพ จาก LocalStorage 
+            const localData = JSON.parse(localStorage.getItem('modgym_extra_profile')) || {
+                weight: '80',
+                height: '175',
+                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                lastUpdate: 'Nov 10, 2026'
+            };
+
+            // นำข้อมูลสองส่วนมารวมกัน
+            currentProfileData = {
+                displayName: dbUser.username,
+                nameTag: `@${dbUser.username.toLowerCase().replace(/\s+/g, "")}`,
+                location: dbUser.bio || 'Bangkok, TH', 
+                weight: localData.weight,
+                height: localData.height,
+                avatar: localData.avatar,
+                lastUpdate: localData.lastUpdate
+            };
+
+            // อัปเดตขึ้นหน้าเว็บ
+            const elName = document.getElementById('profileDisplayName');
+            const elTag = document.getElementById('profileNameTag');
+            const elWeight = document.getElementById('profileWeight');
+            const elHeight = document.getElementById('profileHeight');
+            const elLocation = document.getElementById('profileLocation');
+            const elAvatar = document.getElementById('profileAvatar');
+
+            if (elName) elName.innerText = currentProfileData.displayName;
+            if (elTag) elTag.innerText = currentProfileData.nameTag;
+            if (elWeight) elWeight.innerText = currentProfileData.weight;
+            if (elHeight) elHeight.innerText = currentProfileData.height;
+            if (elLocation) elLocation.innerText = currentProfileData.location;
+            if (elAvatar) elAvatar.src = currentProfileData.avatar;
+        }
+    } catch (e) {
+        console.error("โหลดข้อมูลโปรไฟล์ล้มเหลว:", e);
+    }
+}
+
+// ==================== ดึง Workout Note ล่าสุด ====================
+async function loadLatestWorkoutNote() {
+    try {
+        const res = await fetch("/workout-notes");
+        const data = await res.json();
+        
+        // หา DOM ของการ์ด Workout Note ในหน้าเว็บ
+        const noteWidgetCards = document.querySelectorAll(".profile-widget-card");
+        let noteContainer = null;
+        noteWidgetCards.forEach(card => {
+            if(card.innerHTML.includes("Workout Note")) {
+                noteContainer = card;
+            }
+        });
+
+        if (!noteContainer) return;
+
+        if (res.ok && data.access && data.notes.length > 0) {
+            // ดึงโน้ตแรกสุด (Index 0) ซึ่งถูกเรียงจากใหม่สุดมาจาก API แล้ว
+            const latestNote = data.notes[0];
+            
+            // แปลงวันที่
+            const [year, month, day] = latestNote.note_date.split('T')[0].split('-');
+            const dateObj = new Date(year, month - 1, day);
+            const dateStr = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+            const formattedDesc = escapeHTML(latestNote.content).replace(/\n/g, "<br>");
+
+            noteContainer.innerHTML = `
+                <div class="widget-header">
+                    <h3 class="widget-title">
+                        <span class="text-accent">📋</span> Workout Note
+                    </h3>
+                    <a href="../_page/workoutnote.html" class="btn-outline-small" style="text-decoration: none;">View All</a>
+                </div>
+                <div class="note-card-mini">
+                    <div class="note-header-mini" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span class="text-muted" style="font-size: 0.85rem;">📅 ${dateStr}</span>
+                        ${latestNote.is_pinned ? '<span class="text-accent" style="font-size: 0.8rem;">📌 Pinned</span>' : '<span class="text-muted" style="font-size: 0.85rem;">'+escapeHTML(latestNote.category)+'</span>'}
+                    </div>
+                    <h4 style="margin: 0 0 0.25rem 0;">${escapeHTML(latestNote.title)}</h4>
+                    <p class="text-muted" style="margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                        ${formattedDesc}
+                    </p>
+                </div>
+            `;
+        } else {
+            noteContainer.innerHTML = `
+                <div class="widget-header">
+                    <h3 class="widget-title">
+                        <span class="text-accent">📋</span> Workout Note
+                    </h3>
+                    <a href="../_page/workoutnote.html" class="btn-outline-small" style="text-decoration: none;">Add Note</a>
+                </div>
+                <div class="note-card-mini" style="text-align: center; padding: 1.5rem 0;">
+                    <p class="text-muted">ยังไม่มีบันทึกตารางฝึก</p>
+                </div>
+            `;
+        }
+    } catch (err) {
+        console.error("โหลด Workout Note ล่าสุดล้มเหลว:", err);
+    }
+}
+
+function escapeHTML(str) {
+    if (!str) return "";
+    const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(str).replace(/[&<>"']/g, ch => map[ch]);
+}
+
+// ==================== ตาราง Heatmap ====================
 function renderHeatmap() {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const activityData = [
@@ -70,6 +193,7 @@ function renderHeatmap() {
     });
 }
 
+// ==================== ระบบ Modal แก้ไขโปรไฟล์ ====================
 function initEditModal() {
     const modal = document.getElementById('editProfileModal');
     const btnOpen = document.getElementById('btnEditProfile');
@@ -77,59 +201,81 @@ function initEditModal() {
     const btnCancel = document.getElementById('cancelModalBtn');
     const form = document.getElementById('editProfileForm');
 
-    if (btnOpen) {
-        btnOpen.addEventListener('click', openEditModal);
-    }
-    if (btnClose) {
-        btnClose.addEventListener('click', closeEditModal);
-    }
-    if (btnCancel) {
-        btnCancel.addEventListener('click', closeEditModal);
-    }
+    if (btnOpen) btnOpen.addEventListener('click', openEditModal);
+    if (btnClose) btnClose.addEventListener('click', closeEditModal);
+    if (btnCancel) btnCancel.addEventListener('click', closeEditModal);
 
-    document.getElementById('inputDisplayName').addEventListener('input', updatePreview);
-    document.getElementById('inputNameTag').addEventListener('input', updatePreview);
+    const inputName = document.getElementById('inputDisplayName');
+    const inputTag = document.getElementById('inputNameTag');
+    if (inputName) inputName.addEventListener('input', updatePreview);
+    if (inputTag) inputTag.addEventListener('input', updatePreview);
 
-    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+    const avatarInput = document.getElementById('avatarFileInput');
+    if (avatarInput) {
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            currentAvatarBase64 = event.target.result;
-            document.getElementById('previewAvatar').src = currentAvatarBase64;
-        };
-        reader.readAsDataURL(file);
-    });
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        let formattedTag = document.getElementById('inputNameTag').value.trim();
-        if (formattedTag && !formattedTag.startsWith('@')) {
-            formattedTag = '@' + formattedTag;
-        }
-
-        const today = new Date().toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                currentAvatarBase64 = event.target.result;
+                const prevAvatar = document.getElementById('previewAvatar');
+                if (prevAvatar) prevAvatar.src = currentAvatarBase64;
+            };
+            reader.readAsDataURL(file);
         });
+    }
 
-        const updatedProfile = {
-            displayName: document.getElementById('inputDisplayName').value.trim(),
-            nameTag: formattedTag,
-            weight: document.getElementById('inputWeight').value,
-            height: document.getElementById('inputHeight').value,
-            location: document.getElementById('inputLocation').value.trim(),
-            avatar: currentAvatarBase64,
-            lastUpdate: today
-        };
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
 
-        localStorage.setItem('modgym_profile', JSON.stringify(updatedProfile));
-        loadProfileData();
-        closeEditModal();
-    });
+            const newDisplayName = document.getElementById('inputDisplayName').value.trim();
+            const newLocation = document.getElementById('inputLocation').value.trim();
+            const newWeight = document.getElementById('inputWeight').value;
+            const newHeight = document.getElementById('inputHeight').value;
+
+            if (!newDisplayName) {
+                alert("กรุณากรอกชื่อผู้ใช้");
+                return;
+            }
+
+            try {
+                // ส่งชื่อ และ Location เข้าไปเซฟใน Database (ผ่าน API /profile/update)
+                const res = await fetch('/profile/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: newDisplayName,
+                        bio: newLocation
+                    })
+                });
+
+                const result = await res.json();
+                
+                if (res.ok && result.access) {
+                    // เซฟน้ำหนัก ส่วนสูง และรูปลง LocalStorage
+                    const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const extraData = {
+                        weight: newWeight,
+                        height: newHeight,
+                        avatar: currentAvatarBase64,
+                        lastUpdate: today
+                    };
+                    localStorage.setItem('modgym_extra_profile', JSON.stringify(extraData));
+
+                    // โหลดข้อมูลขึ้นหน้าจอใหม่แล้วปิดป๊อปอัป
+                    await loadProfileData();
+                    closeEditModal();
+                } else {
+                    alert("อัปเดตไม่สำเร็จ: " + (result.message || "เกิดข้อผิดพลาด"));
+                }
+            } catch (err) {
+                console.error("Save error:", err);
+                alert("ระบบขัดข้อง ไม่สามารถอัปเดตข้อมูลได้");
+            }
+        });
+    }
 
     if (modal) {
         modal.addEventListener('click', (e) => {
@@ -139,24 +285,23 @@ function initEditModal() {
 }
 
 function openEditModal() {
-    const savedData = JSON.parse(localStorage.getItem('modgym_profile')) || defaultProfile;
-    currentAvatarBase64 = savedData.avatar;
+    // นำข้อมูลปัจจุบันมาใส่รอไว้ในช่องกรอก (Pre-fill)
+    currentAvatarBase64 = currentProfileData.avatar;
 
-    document.getElementById('inputDisplayName').value = savedData.displayName;
-    document.getElementById('inputNameTag').value = savedData.nameTag;
-    document.getElementById('inputWeight').value = savedData.weight;
-    document.getElementById('inputHeight').value = savedData.height;
-    document.getElementById('inputLocation').value = savedData.location;
-    document.getElementById('previewAvatar').src = savedData.avatar;
+    document.getElementById('inputDisplayName').value = currentProfileData.displayName;
+    document.getElementById('inputNameTag').value = currentProfileData.nameTag;
+    document.getElementById('inputWeight').value = currentProfileData.weight;
+    document.getElementById('inputHeight').value = currentProfileData.height;
+    document.getElementById('inputLocation').value = currentProfileData.location;
+    document.getElementById('previewAvatar').src = currentProfileData.avatar;
 
-    if (savedData.lastUpdate) {
-        document.getElementById('lastUpdateLabel').innerText = `Last update : ${savedData.lastUpdate}`;
+    if (currentProfileData.lastUpdate) {
+        document.getElementById('lastUpdateLabel').innerText = `Last update : ${currentProfileData.lastUpdate}`;
     }
 
     updatePreview();
 
     const modal = document.getElementById('editProfileModal');
-    // รอ 1 เฟรมสั้นๆ เพื่อให้ transition เล่นได้ครบทุกครั้งที่เปิด
     requestAnimationFrame(() => {
         modal.classList.add('is-open');
     });
@@ -168,16 +313,20 @@ function openEditModal() {
 
 function closeEditModal() {
     const modal = document.getElementById('editProfileModal');
-    modal.classList.remove('is-open');
+    if (modal) modal.classList.remove('is-open');
 }
 
 function updatePreview() {
     const nameVal = document.getElementById('inputDisplayName').value.trim() || 'User';
     let tagVal = document.getElementById('inputNameTag').value.trim() || '@user';
-    if (!tagVal.startsWith('@')) {
+    
+    if (tagVal && !tagVal.startsWith('@')) {
         tagVal = '@' + tagVal;
     }
 
-    document.getElementById('previewDisplayName').innerText = nameVal;
-    document.getElementById('previewNameTag').innerText = tagVal;
+    const prevName = document.getElementById('previewDisplayName');
+    const prevTag = document.getElementById('previewNameTag');
+    
+    if (prevName) prevName.innerText = nameVal;
+    if (prevTag) prevTag.innerText = tagVal;
 }
