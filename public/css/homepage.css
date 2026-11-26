@@ -50,8 +50,8 @@ button { cursor: pointer; }
   object-fit: cover;
 }
 
-.icon { width: 18px; height: 18px; flex-shrink: 0; }
-.icon-sm { width: 15px; height: 15px; flex-shrink: 0; }
+.icon { width: 18px; height: 18px; flex-shrink: 0;object-fit: contain; }
+.icon-sm { width: 15px; height: 15px; flex-shrink: 0; object-fit: contain;}
 
 /* ==================== TOP NAVBAR ==================== */
 .topbar {
@@ -160,8 +160,19 @@ button { cursor: pointer; }
   text-align: left;
   transition: background-color 0.2s, color 0.2s;
 }
+
 .nav-item:hover { background-color: rgba(255, 255, 255, 0.04); color: var(--text-main); }
 .nav-item.active { background-color: var(--accent-soft); color: var(--accent); }
+
+/* คำสั่ง Filter เปลี่ยนสีไอคอน (.png) เมื่อเมนูอยู่ในสถานะ Active ให้เป็นสีส้ม (#E67446) */
+.nav-item.active img.icon {
+  filter: invert(53%) sepia(51%) saturate(2203%) hue-rotate(338deg) brightness(98%) contrast(92%);
+}
+
+/* คำสั่ง Filter เปลี่ยนสีไอคอน (.png) เป็นสีขาว/เทาสว่าง เมื่อเอาเมาส์ไปชี้ */
+.nav-item:hover img.icon {
+  filter: brightness(0) invert(1);
+}
 
 .sidebar-bottom {
   border-top: 1px solid var(--border-color);
@@ -348,6 +359,49 @@ button { cursor: pointer; }
   text-overflow: ellipsis;
 }
 .friend-status { font-size: 10px; color: var(--text-muted); }
+/* ==================== VARIABLES & RESET ==================== */
+:root {
+  /* โทนสีเดิม (Dark Mode) */
+  --bg-main: #141414;          
+  --bg-panel: #1E1E1E;         
+  --bg-card: #1E1E1E;
+  --bg-input: #141414;
+  --border-color: #2E2E2E;
+  --accent: #E67446;
+  --accent-soft: rgba(230, 116, 70, 0.16);
+  --text-main: #E8E8E8;
+  --text-muted: #9E9E9E;
+  --online-green: #4ADE80;
+  
+  /* ตัวแปรโครงสร้าง */
+  --radius-card: 10px;
+  --topbar-h: 56px;
+  --sidebar-l: 270px;
+  --sidebar-r: 290px;
+}
+
+/* 🌟 เพิ่มโทนสีสว่าง (Light Mode) 🌟 */
+body.light-mode {
+  --bg-main: #F5F5F5;          /* พื้นหลังหลักสีเทาอ่อน */
+  --bg-panel: #FFFFFF;         /* แถบเมนูสีขาว */
+  --bg-card: #FFFFFF;          /* การ์ดสีขาว */
+  --bg-input: #F0F0F0;         /* ช่องพิมพ์ข้อความสีเทาอ่อน */
+  --border-color: #E0E0E0;     /* เส้นขอบสีเทาอ่อน */
+  --text-main: #1A1A1A;        /* ตัวหนังสือสีดำ */
+  --text-muted: #757575;       /* ตัวหนังสือรองสีเทาเข้ม */
+  /* สี --accent สีส้มยังคงใช้เหมือนเดิม */
+}
+
+/* แก้ไขกรณีใช้รูปไอคอน .png ใน Light Mode ให้ภาพกลับเป็นสีดำ/เทาเข้ม */
+body.light-mode .nav-item img.icon {
+  filter: invert(30%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(50%) contrast(100%);
+}
+
+/* รูปตอนกดใช้งาน (Active) ยังคงเป็นสีส้มเหมือนเดิม */
+body.light-mode .nav-item.active img.icon,
+body.light-mode .nav-item:hover img.icon {
+  filter: invert(53%) sepia(51%) saturate(2203%) hue-rotate(338deg) brightness(98%) contrast(92%);
+}
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1100px) {
@@ -364,7 +418,109 @@ button { cursor: pointer; }
   .sidebar-bottom { display: none; }
   .sidebar-right { display: none; }
 }
+/* ==================== RESPONSIVE FOR MOBILE (โทรศัพท์มือถือ) ==================== */
+@media (max-width: 768px) {
+  
+  /* 1. จัดการพื้นที่ Page Wrapper ให้ Feed ขึ้นไปอยู่บนสุด */
+  .page-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--topbar-h); /* ให้กล่องโพสต์ต่อจากขอบ Topbar พอดี */
+    padding-bottom: 80px; /* เว้นที่ว่างด้านล่าง ไม่ให้เมนูบังโพสต์ */
+  }
 
+  /* 2. บังคับให้เมนู (Sidebar) ไปติดขอบด้านล่างสุดของจอ */
+  .sidebar-left {
+    position: fixed;
+    top: auto; /* 🌟 ต้องมีคำสั่งนี้ เพื่อล้างค่าจากหน้าจอคอม */
+    bottom: 0; /* ดันลงล่างสุด */
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border-color);
+    border-right: none;
+    padding: 0;
+    z-index: 1000; /* ให้อยู่บนสุดเสมอ */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  /* จัดเรียงปุ่มในเมนูให้กระจายตัวเท่าๆ กัน */
+  .nav-menu {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ปรับขนาดปุ่มเมนูให้เป็นทรงกลมเวลาแตะ */
+  .nav-item {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    margin: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+  
+  .nav-item span {
+    display: none; /* ซ่อนตัวหนังสือ */
+  }
+
+  .sidebar-bottom {
+    display: none; /* ซ่อนปุ่ม Settings กับ Logout ในมือถือ */
+  }
+
+  /* 3. ปรับพื้นที่กล่องโพสต์และ Feed ให้เต็มจอ */
+  .feed-column, 
+  .workout-notes-column {
+    width: 100%;
+    padding: 16px 12px;
+    margin: 0;
+  }
+
+  .create-post-card {
+    padding: 14px;
+  }
+
+  /* 4. จัดเรียงปุ่มใต้กล่องโพสต์ไม่ให้เบียดกัน */
+  .create-post-actions {
+    flex-direction: column; /* เปลี่ยนให้ปุ่ม Post ลงมาอยู่บรรทัดใหม่ */
+    gap: 12px;
+  }
+
+  .action-group {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .btn-post {
+    width: 100%; /* ปุ่ม Post กว้างเต็มบรรทัด */
+    padding: 10px 0;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  /* 5. ปรับแถบ Topbar และโลโก้ */
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    padding: 0 16px;
+  }
+  
+  .brand-icon {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .search-bar { display: none; }
+  .sidebar-right { display: none; }
+}
 /* ==================== PAGE TRANSITION ==================== */
 .topbar { view-transition-name: main-topbar; }
 .sidebar-left { view-transition-name: main-sidebar; }

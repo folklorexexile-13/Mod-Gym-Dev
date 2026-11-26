@@ -328,3 +328,53 @@ function escapeHTML(str) {
 // ==================== INIT ====================
 renderFriends(friendsState);
 loadPosts(); 
+// ==================== THEME TOGGLE (LIGHT/DARK MODE) ====================
+const themeBtn = document.getElementById("theme-btn");
+const themeIconImg = document.getElementById("theme-icon-img");
+const mainLogo = document.getElementById("main-logo");
+
+// ตรวจสอบว่าผู้ใช้เคยเลือก Light Mode ไว้หรือไม่
+const currentTheme = localStorage.getItem("modgym_theme");
+if (currentTheme === "light") {
+  document.body.classList.add("light-mode");
+  setLightModeAssets();
+}
+
+// จับเหตุการณ์เมื่อกดปุ่มเปลี่ยนธีม
+themeBtn.addEventListener("click", () => {
+  document.body.classList.toggle("light-mode");
+  
+  // ตรวจสอบว่าตอนนี้เปิด Light Mode อยู่หรือไม่
+  if (document.body.classList.contains("light-mode")) {
+    localStorage.setItem("modgym_theme", "light");
+    setLightModeAssets();
+  } else {
+    localStorage.setItem("modgym_theme", "dark");
+    setDarkModeAssets();
+  }
+});
+
+// ฟังก์ชันเปลี่ยนรูปภาพเมื่ออยู่ในโหมดสว่าง (Light Mode)
+function setLightModeAssets() {
+  // เปลี่ยนไอคอนที่ปุ่มเป็นพระจันทร์
+  if (themeIconImg) {
+    themeIconImg.src = "/public/images/Icon-Moon.png";
+  }
+  // เปลี่ยนโลโก้หลักเป็นแบบ Light
+  if (mainLogo) {
+    // 💡 อย่าลืมเช็คชื่อไฟล์ให้ตรงกับที่เซฟไว้จริงๆ นะครับ (ผมอ้างอิงจากในรูป)
+    mainLogo.src = "/public/images/Logo-ModGYM-Light.png"; 
+  }
+}
+
+// ฟังก์ชันเปลี่ยนรูปภาพเมื่อกลับมาโหมดมืด (Dark Mode)
+function setDarkModeAssets() {
+  // เปลี่ยนไอคอนที่ปุ่มกลับเป็นพระอาทิตย์
+  if (themeIconImg) {
+    themeIconImg.src = "/public/images/Icon-Sun.png";
+  }
+  // เปลี่ยนโลโก้หลักกลับเป็นแบบมืด
+  if (mainLogo) {
+    mainLogo.src = "/public/images/Logo.png";
+  }
+}
