@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const isAuth = await checkAuthSession();
     if (!isAuth) return;
 
+    // 2. โหลดรูปมุมขวาและรายชื่อเพื่อน
+    updateTopbarAvatar();
+    loadFriendsList();
+
     let notes = [];
 
     let filterState = {
@@ -403,3 +407,72 @@ document.addEventListener("DOMContentLoaded", async () => {
     // โหลดโน้ตจากฐานข้อมูลเมื่อเข้าหน้าเว็บ
     await loadNotesFromDB();
 });
+
+// ==================== 1. อัปเดตรูปมุมขวา ====================
+function updateTopbarAvatar() {
+  const localData = JSON.parse(localStorage.getItem('modgym_extra_profile'));
+  const avatarUrl = localData && localData.avatar ? localData.avatar : '/images/Profile.png';
+  
+  const elTopbarAvatar = document.getElementById('topbarAvatar');
+  if (elTopbarAvatar) {
+      elTopbarAvatar.src = avatarUrl;
+  }
+}
+
+// ==================== 2. ดึงรายชื่อเพื่อน (ฝั่งขวา) ====================
+async function loadFriendsList() {
+  const container = document.getElementById('friendsListContainer');
+  if (!container) return; 
+
+  try {
+      const response = await fetch('/friends');
+      const data = await response.json();
+
+      if (response.ok && data.access) {
+          container.innerHTML = ''; 
+          
+          if (data.friends.length === 0) {
+              container.innerHTML = '<p style="color: #888; font-size: 13px;">คุณยังไม่มีเพื่อนในระบบ</p>';
+              return;
+          }
+
+          data.friends.forEach(friend => {
+              // เช็กรูปโปรไฟล์ ถ้าไม่มีให้ใช้รูปตั้งต้น
+              const avatar = friend.avatar_url && friend.avatar_url.trim() !== '' ? friend.avatar_url : '/images/Profile.jpg';
+              const timeAgo = timeSince(new Date(friend.last_active_at));
+
+              container.innerHTML += `
+                  <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; cursor: pointer;">
+                      <img src="${avatar}" onerror="this.src='/images/Profile.jpg'" alt="${friend.username}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background-color: #333;">
+                      <div style="display: flex; flex-direction: column;">
+                          <span style="font-weight: bold; color: white; font-size: 14px;">${friend.username}</span>
+                          <span style="font-size: 11px; color: #888;">ใช้งานล่าสุดเมื่อ ${timeAgo}</span>
+                      </div>
+                  </div>
+              `;
+          });
+      } else {
+          container.innerHTML = '<p style="color: #888; font-size: 13px;">ไม่สามารถโหลดข้อมูลเพื่อนได้</p>';
+      }
+  } catch (err) {
+      console.error('Error loading friends:', err);
+      container.innerHTML = '<p style="color: #888; font-size: 13px;">เกิดข้อผิดพลาดในการโหลดข้อมูล</p>';
+  }
+}
+
+// ==================== 3. แปลงเวลา (สำหรับสถานะใช้งานล่าสุด) ====================
+function timeSince(date) {
+    if (isNaN(date.getTime())) return "เพิ่งใช้งาน";
+    const seconds = Math.floor((new Date() - date) / 1000);
+    let interval = seconds / 31536000;
+    if (interval >= 1) return Math.floor(interval) + " ปีที่แล้ว";
+    interval = seconds / 2592000;
+    if (interval >= 1) return Math.floor(interval) + " เดือนที่แล้ว";
+    interval = seconds / 86400;
+    if (interval >= 1) return Math.floor(interval) + " วันที่แล้ว";
+    interval = seconds / 3600;
+    if (interval >= 1) return Math.floor(interval) + " ชั่วโมงที่แล้ว";
+    interval = seconds / 60;
+    if (interval >= 1) return Math.floor(interval) + " นาทีที่แล้ว";
+    return "เพิ่งใช้งาน";
+}

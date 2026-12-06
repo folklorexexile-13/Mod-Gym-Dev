@@ -3,21 +3,18 @@ let currentUser = {
   user_id: null,
   username: "Member",
   nametag: "@member",
+  avatar: "/images/Profile.jpg",
 };
 
 let postsState = [];
-let friendsState = [
-  { id: 2, name: "CEO Mamypoko", status: "ใช้งานล่าสุดเมื่อ 1 ปีที่แล้ว", online: false },
-  { id: 3, name: "CHIHUAHUA", status: "ใช้งานล่าสุดเมื่อ 2 นาที", online: false },
-];
-
 let draftPhotoUrl = null;
 let draftGymTag = "";
 let draftRoutine = "";
 
+const DEFAULT_AVATAR = "/images/Profile.jpg";
+
 // ==================== DOM ELEMENTS ====================
 const feedContainer = document.getElementById("feed-container");
-const friendsListEl = document.getElementById("friends-list");
 const searchInput = document.getElementById("search-input");
 const createPostForm = document.getElementById("create-post-form");
 const postInput = document.getElementById("post-input");
@@ -27,59 +24,108 @@ const routineBtn = document.getElementById("routine-btn");
 const postPreviewArea = document.getElementById("post-preview-area");
 const logoutBtn = document.getElementById("logout-btn");
 
+function normalizeAvatarUrl(url) {
+  if (!url || typeof url !== "string") return DEFAULT_AVATAR;
+  let clean = url.trim();
+  if (!clean) return DEFAULT_AVATAR;
+  if (clean.startsWith("/public/")) {
+    clean = clean.replace(/^\/public/, "");
+  }
+  if (clean === "/images/Profile.png") {
+    clean = DEFAULT_AVATAR;
+  }
+  return clean;
+}
+
+// ==================== TOPBAR & CREATE POST AVATAR ====================
+function applyAvatarToUI(avatarUrl) {
+  const finalUrl = normalizeAvatarUrl(avatarUrl);
+  currentUser.avatar = finalUrl;
+
+  const elTopbarAvatar = document.getElementById("topbarAvatar");
+  if (elTopbarAvatar) {
+    elTopbarAvatar.src = finalUrl;
+    elTopbarAvatar.onerror = () => {
+      elTopbarAvatar.onerror = null;
+      elTopbarAvatar.src = DEFAULT_AVATAR;
+    };
+  }
+
+  const elCreatePostAvatar = document.getElementById("createPostAvatar");
+  if (elCreatePostAvatar) {
+    elCreatePostAvatar.src = finalUrl;
+    elCreatePostAvatar.onerror = () => {
+      elCreatePostAvatar.onerror = null;
+      elCreatePostAvatar.src = DEFAULT_AVATAR;
+    };
+  }
+}
+
+function updateTopbarAvatar() {
+  try {
+    const localData = JSON.parse(localStorage.getItem("modgym_extra_profile") || "null");
+    const avatarUrl = localData && localData.avatar ? localData.avatar : DEFAULT_AVATAR;
+    applyAvatarToUI(avatarUrl);
+  } catch {
+    applyAvatarToUI(DEFAULT_AVATAR);
+  }
+}
+
 // ==================== SESSION & AUTH ====================
 async function checkAuthSession() {
   try {
-    const res = await fetch("/session");
+    const res = await fetch("/session", { cache: "no-store" });
     const data = await res.json();
 
     if (!res.ok || !data.access) {
       window.location.href = "/_page/loginpage.html";
-      return;
+      return false;
     }
 
-    // อัปเดตข้อมูลผู้ใช้ปัจจุบันจากฐานข้อมูล
     currentUser = {
       user_id: data.user.user_id,
       username: data.user.username,
       nametag: `@${data.user.username.toLowerCase().replace(/\s+/g, "")}`,
+      avatar: currentUser.avatar,
     };
 
-    // ถ้าในหน้า HTML มีแท็กแสดงชื่อผู้ใช้ ให้แสดงชื่อทันที
     const headerUsername = document.getElementById("header-username");
     if (headerUsername) {
       headerUsername.textContent = currentUser.username;
     }
 
-    // โหลดข้อมูลโพสต์หลังจากยืนยันตัวตนผ่านแล้ว
-    await loadPosts();
+    // ซิงก์รูปโปรไฟล์และ name_tag ล่าสุดจากฐานข้อมูล
+    try {
+      const profileRes = await fetch("/profile", { cache: "no-store" });
+      const profileData = await profileRes.json();
+      if (profileRes.ok && profileData.access && profileData.user) {
+        if (profileData.user.name_tag) {
+          currentUser.nametag = profileData.user.name_tag;
+        }
+        if (profileData.user.avatar_url) {
+          const cleanAvatar = normalizeAvatarUrl(profileData.user.avatar_url);
+          applyAvatarToUI(cleanAvatar);
+
+          const existingLocal = JSON.parse(localStorage.getItem("modgym_extra_profile") || "{}");
+          localStorage.setItem(
+            "modgym_extra_profile",
+            JSON.stringify({ ...existingLocal, avatar: cleanAvatar })
+          );
+        }
+      }
+    } catch (profileErr) {
+      console.error("ซิงก์ข้อมูลโปรไฟล์ไม่สำเร็จ:", profileErr);
+    }
+
+    return true;
   } catch (err) {
     console.error("ตรวจสอบ Session ไม่สำเร็จ:", err);
     window.location.href = "/_page/loginpage.html";
+    return false;
   }
 }
 
 // ==================== RENDER FUNCTIONS ====================
-function renderFriends(friends) {
-  if (!friendsListEl) return;
-  friendsListEl.innerHTML = friends
-    .map(
-      (f) => `
-      <li class="friend-item">
-        <div class="avatar-wrapper">
-          <div class="avatar"></div>
-          ${f.online ? '<span class="online-dot"></span>' : ""}
-        </div>
-        <div class="friend-info">
-          <span class="friend-name">${escapeHTML(f.name)}</span>
-          <span class="friend-status">${escapeHTML(f.status)}</span>
-        </div>
-      </li>
-    `
-    )
-    .join("");
-}
-
 function renderPosts(posts) {
   if (!feedContainer) return;
   if (posts.length === 0) {
@@ -115,10 +161,27 @@ function renderPosts(posts) {
         )
         .join("");
 
+      let userAvatar =
+        post.avatar_url && post.avatar_url.trim() !== ""
+          ? normalizeAvatarUrl(post.avatar_url)
+          : "";
+
+      if ((!userAvatar || userAvatar === DEFAULT_AVATAR) && post.userId === currentUser.user_id) {
+        userAvatar = currentUser.avatar;
+      }
+      if (!userAvatar) {
+        userAvatar = DEFAULT_AVATAR;
+      }
+
       return `
         <article class="card post-card" data-post-id="${post.id}">
           <div class="post-header">
-            <div class="avatar"></div>
+            <img
+              src="${userAvatar}"
+              onerror="this.onerror=null; this.src='${DEFAULT_AVATAR}';"
+              alt="${escapeHTML(post.authorName)}"
+              style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background-color: var(--bg-card); flex-shrink: 0;"
+            />
             <div class="post-author-info">
               <span class="post-author-name">${escapeHTML(post.authorName)}</span>
               <span class="post-meta">${escapeHTML(post.nametag)} • ${escapeHTML(post.timeAgo)}</span>
@@ -172,33 +235,52 @@ function renderDraftPreview() {
   }
 }
 
-// ==================== API HOOKS (เชื่อมต่อ Node.js) ====================
-async function loadPosts() {
+// ==================== API HOOKS (เชื่อมต่อ Node.js พร้อมโหลดซ้ำอัตโนมัติ) ====================
+async function loadPosts(retries = 3) {
+  if (feedContainer && postsState.length === 0) {
+    feedContainer.innerHTML = `
+      <div class="card post-card" style="text-align:center; color: var(--text-muted);">
+        กำลังโหลดโพสต์...
+      </div>`;
+  }
+
   try {
-    const res = await fetch("/posts");
+    const res = await fetch("/posts", { cache: "no-store" });
     if (!res.ok) {
-      // กรณียังไม่ได้สร้าง Route /posts ใน server.js ให้แสดงหน้าว่างไว้ก่อน
-      renderPosts([]);
-      return;
+      throw new Error(`HTTP ${res.status}`);
     }
 
     const data = await res.json();
-    postsState = data.map((p) => ({
+    const rawPosts = Array.isArray(data) ? data : data.posts || [];
+
+    postsState = rawPosts.map((p) => ({
       id: Number(p.post_id),
-      authorName: p.username,
-      nametag: `@${p.username.toLowerCase().replace(/\s+/g, "")}`,
+      userId: Number(p.user_id),
+      authorName: p.username || "Member",
+      nametag: p.name_tag || `@${(p.username || "member").toLowerCase().replace(/\s+/g, "")}`,
+      avatar_url: p.avatar_url || "",
       timeAgo: new Date(p.created_at).toLocaleString("th-TH"),
-      content: p.content,
+      content: p.content || "",
       image: p.media_url || null,
       tagGym: p.tag_gym || "",
       routine: p.routine || "",
       likes: Number(p.likes_count) || 0,
       isLiked: Boolean(p.is_liked),
-      comments: p.comments || [],
+      comments: Array.isArray(p.comments) ? p.comments : [],
     }));
     renderPosts(getFilteredPosts());
   } catch (err) {
-    console.error("โหลดโพสต์ไม่สำเร็จ:", err);
+    console.error("โหลดโพสต์ไม่สำเร็จ (กำลังลองใหม่):", err);
+    if (retries > 1) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return loadPosts(retries - 1);
+    }
+    if (feedContainer) {
+      feedContainer.innerHTML = `
+        <div class="card post-card" style="text-align:center; color: var(--text-muted);">
+          โหลดโพสต์ไม่สำเร็จ <button type="button" onclick="loadPosts()" class="btn-post" style="margin-left:8px;">ลองใหม่</button>
+        </div>`;
+    }
   }
 }
 
@@ -231,7 +313,6 @@ async function handleToggleLike(postId) {
   target.likes += target.isLiked ? 1 : -1;
   renderPosts(getFilteredPosts());
 
-  // ส่งอัปเดตไปหลังบ้าน (ถ้าสร้าง Route /posts/:id/like แล้ว)
   await fetch(`/posts/${postId}/like`, { method: "POST" }).catch(() => {});
 }
 
@@ -241,7 +322,6 @@ async function handleAddComment(postId, text) {
   target.comments.push({ author: currentUser.username, text });
   renderPosts(getFilteredPosts());
 
-  // ส่งอัปเดตไปหลังบ้าน (ถ้าสร้าง Route /posts/:id/comments แล้ว)
   await fetch(`/posts/${postId}/comments`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -259,6 +339,73 @@ function getFilteredPosts() {
       p.authorName.toLowerCase().includes(keyword) ||
       p.tagGym.toLowerCase().includes(keyword)
   );
+}
+
+// ==================== FRIENDS LIST (ดึงจาก API จริง) ====================
+async function loadFriendsList() {
+  const container = document.getElementById("friendsListContainer");
+  if (!container) return;
+
+  try {
+    const response = await fetch("/friends", { cache: "no-store" });
+    const data = await response.json();
+
+    if (response.ok && data.access) {
+      container.innerHTML = "";
+
+      if (!data.friends || data.friends.length === 0) {
+        container.innerHTML = '<p class="text-muted" style="font-size: 13px;">คุณยังไม่มีเพื่อนในระบบ</p>';
+        return;
+      }
+
+      data.friends.forEach((friend) => {
+        const avatar = normalizeAvatarUrl(friend.avatar_url);
+        const timeAgo = timeSince(new Date(friend.last_active_at));
+
+        container.innerHTML += `
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; cursor: pointer;">
+            <img
+              src="${avatar}"
+              onerror="this.onerror=null; this.src='${DEFAULT_AVATAR}';"
+              alt="${escapeHTML(friend.username)}"
+              style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background-color: var(--bg-card);"
+            />
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: bold; color: var(--text-color); font-size: 14px;">${escapeHTML(friend.username)}</span>
+              <span class="text-muted" style="font-size: 11px;">ใช้งานล่าสุดเมื่อ ${timeAgo}</span>
+            </div>
+          </div>
+        `;
+      });
+    } else {
+      container.innerHTML = '<p class="text-muted" style="font-size: 13px;">ไม่สามารถโหลดข้อมูลเพื่อนได้</p>';
+    }
+  } catch (err) {
+    console.error("Error loading friends:", err);
+    container.innerHTML = '<p class="text-muted" style="font-size: 13px;">เกิดข้อผิดพลาดในการโหลดข้อมูล</p>';
+  }
+}
+
+function timeSince(date) {
+  if (isNaN(date.getTime())) return "เพิ่งใช้งาน";
+
+  const seconds = Math.floor((new Date() - date) / 1000);
+  let interval = seconds / 31536000;
+  if (interval >= 1) return Math.floor(interval) + " ปีที่แล้ว";
+
+  interval = seconds / 2592000;
+  if (interval >= 1) return Math.floor(interval) + " เดือนที่แล้ว";
+
+  interval = seconds / 86400;
+  if (interval >= 1) return Math.floor(interval) + " วันที่แล้ว";
+
+  interval = seconds / 3600;
+  if (interval >= 1) return Math.floor(interval) + " ชั่วโมงที่แล้ว";
+
+  interval = seconds / 60;
+  if (interval >= 1) return Math.floor(interval) + " นาทีที่แล้ว";
+
+  return "เพิ่งใช้งาน";
 }
 
 // ==================== EVENT LISTENERS ====================
@@ -382,5 +529,11 @@ function escapeHTML(str) {
 }
 
 // ==================== INIT ====================
-renderFriends(friendsState);
-checkAuthSession(); // เช็กสิทธิ์ก่อนโหลดโพสต์
+document.addEventListener("DOMContentLoaded", async () => {
+  updateTopbarAvatar();
+  const isAuth = await checkAuthSession();
+  if (isAuth) {
+    await loadPosts();
+    await loadFriendsList();
+  }
+});

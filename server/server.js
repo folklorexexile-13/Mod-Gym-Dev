@@ -16,7 +16,7 @@ const host = "127.0.0.1";
 const port = 3005; // ใช้พอร์ต 3005 เลี่ยงพอร์ต 3001 ที่ชนกัน
 
 // 1. ตั้งค่าการรับข้อมูล JSON และชี้โฟลเดอร์หน้าเว็บ (ถอยออกจากโฟลเดอร์ server 1 ชั้น)
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "../public")));
 app.use("/public", express.static(path.join(__dirname, "../public")));
 
@@ -334,8 +334,9 @@ app.get("/posts", async (req, res) => {
   try {
     const currentUserId = req.session.user ? req.session.user.user_id : 0;
 
+// ดึง u.avatar_url และ u.name_tag เพิ่มเข้ามาด้วย
     const postsSql = mysql.format(
-      `SELECT p.*, u.username,
+      `SELECT p.*, u.username, u.name_tag, u.avatar_url,
         (SELECT COUNT(*) FROM post_likes WHERE post_id = p.post_id) AS likes_count,
         (SELECT COUNT(*) FROM post_likes WHERE post_id = p.post_id AND user_id = ?) AS is_liked
        FROM posts p
@@ -482,18 +483,17 @@ app.get("/profile", async (req, res) => {
     res.status(500).json({ access: false, message: "ระบบขัดข้อง" });
   }
 });
-
-// 13. อัปเดตข้อมูลโปรไฟล์ (รวม NameTag และ Location)
+// 13. อัปเดตข้อมูลโปรไฟล์ (เซฟรูปลง Database ด้วย)
 app.post("/profile/update", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ access: false, message: "Unauthorized" });
   try {
-    const { username, bio, name_tag, location } = req.body;
+    const { username, bio, name_tag, location, avatar_url } = req.body; // รับ avatar_url มาด้วย
 
     if (!username || !username.trim()) return res.status(400).json({ access: false, message: "กรุณากรอกชื่อผู้ใช้" });
 
     const sql = mysql.format(
-      "UPDATE users SET username = ?, bio = ?, name_tag = ?, location = ? WHERE user_id = ?",
-      [username.trim(), bio || null, name_tag || null, location || null, req.session.user.user_id]
+      "UPDATE users SET username = ?, bio = ?, name_tag = ?, location = ?, avatar_url = ? WHERE user_id = ?",
+      [username.trim(), bio || null, name_tag || null, location || null, avatar_url || null, req.session.user.user_id]
     );
     await queryDB(sql);
 

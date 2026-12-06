@@ -12,6 +12,7 @@
     />
     <link rel="stylesheet" href="/css/homepage.css" />
     <link rel="stylesheet" href="/css/notifications.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
     <script src="/js/notifications.js"></script>
   </head>
   <body>
@@ -127,7 +128,9 @@
           href="profile.html"
           class="avatar avatar-top"
           aria-label="My Profile"
-        ><img id="topbarAvatar" src="/public/images/Profile.png" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;"></a>
+        >
+          <img id="topbarAvatar" src="/images/Profile.jpg" onerror="this.src='/images/Profile.png'" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+        </a>
       </div>
     </header>
 
@@ -181,7 +184,7 @@
       <main class="feed-column">
         <form id="create-post-form" class="card create-post-card">
           <div class="create-post-top">
-            <div class="avatar"></div>
+            <img id="createPostAvatar" src="/images/Profile.jpg" onerror="this.src='/images/Profile.jpg'" alt="My Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background-color: #333; flex-shrink: 0;">
             <textarea
               id="post-input"
               rows="1"
@@ -194,7 +197,6 @@
           <div class="create-post-actions">
             <div class="action-group">
               <label for="photo-upload" class="action-btn">
-                <!-- เปลี่ยนจาก SVG เป็นไฟล์ภาพ Icon-Photo.png -->
                 <img
                   src="/images/Icon-Photo.png"
                   alt="Photo/Video"
@@ -210,13 +212,11 @@
               />
 
               <button type="button" id="tag-gym-btn" class="action-btn">
-                <!-- เปลี่ยนจาก SVG เป็นไฟล์ภาพ Icon-Pin.png -->
                 <img src="/images/Icon-Pin.png" alt="Tag Gym" class="icon-sm" />
                 <span id="tag-gym-label">Tag Gym</span>
               </button>
 
               <button type="button" id="routine-btn" class="action-btn">
-                <!-- เปลี่ยนจาก SVG เป็นไฟล์ภาพ Icon-Routine.png -->
                 <img
                   src="/images/Icon-Routine.png"
                   alt="Routine"
@@ -235,12 +235,15 @@
 
       <!-- ==================== RIGHT SIDEBAR (Friends) ==================== -->
       <aside class="sidebar-right">
-        <div class="friends-card">
-          <h2 class="widget-title">Friends</h2>
-          <ul id="friends-list" class="friends-list"></ul>
+        <div class="friends-card card" style="padding: 20px; border-radius: 12px;">
+          <h2 class="widget-title" style="font-size: 16px; margin-bottom: 20px;">Friends</h2>
+          <div id="friendsListContainer">
+              <p class="text-muted" style="font-size: 13px;">กำลังโหลดรายชื่อเพื่อน...</p>
+          </div>
         </div>
       </aside>
     </div>
+    
     <script src="/js/theme.js"></script>
     <script src="/js/homepage.js"></script>
     <script src="/js/profile.js"></script>

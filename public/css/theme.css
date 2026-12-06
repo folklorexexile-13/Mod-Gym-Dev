@@ -1,0 +1,39 @@
+/* ==================== ตัวแปรสีหลัก (DARK MODE - ค่าเริ่มต้น) ==================== */
+:root {
+  --theme-bg-card: #1e1e1e;
+  --theme-border: #333333;
+  --theme-text-main: #ffffff;
+  --theme-text-muted: #888888;
+  --theme-shadow: none;
+}
+
+/* ==================== ตัวแปรสีโหมดสว่าง (LIGHT MODE) ==================== */
+body.light-mode {
+  --theme-bg-card: #ffffff;
+  --theme-border: #e5e7eb;
+  --theme-text-main: #111827;
+  --theme-text-muted: #6b7280;
+  --theme-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* ==================== กล่อง FRIENDS และรายชื่อเพื่อนทุกหน้า ==================== */
+.friends-card {
+  background-color: var(--theme-bg-card) !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--theme-text-main) !important;
+  box-shadow: var(--theme-shadow);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.friends-card .widget-title,
+#friendsListContainer .friend-name,
+#friendsListContainer div > span:first-child {
+  color: var(--theme-text-main) !important;
+}
+
+#friendsListContainer div > span:last-child,
+#friendsListContainer p {
+  color: var(--theme-text-muted) !important;
+}
