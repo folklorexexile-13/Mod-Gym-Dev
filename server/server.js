@@ -57,8 +57,9 @@ con.connect((err) => {
   }
   console.log("เชื่อมต่อ Database: modgym_db สำเร็จ");
 
-  // ==================== สร้างตารางทั้งหมด (9 ตาราง) ====================
-  // 1. ตาราง users
+  // ==================== สร้างตารางทั้งหมด ====================
+  
+  // 1. ตาราง users (เพิ่ม name_tag และ location)
   const createUsersTable = `
     CREATE TABLE IF NOT EXISTS users (
       user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -67,8 +68,22 @@ con.connect((err) => {
       password_hash VARCHAR(255) NOT NULL,
       avatar_url VARCHAR(255) DEFAULT NULL,
       bio TEXT DEFAULT NULL,
+      name_tag VARCHAR(50) DEFAULT NULL,
+      location VARCHAR(100) DEFAULT NULL,
       theme_mode ENUM('dark', 'light') DEFAULT 'dark',
       last_active_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `;
+
+  // 1.5 สร้างตาราง Workout Calendar สำหรับบันทึกวันที่ออกกำลังกาย
+  const createWorkoutCalendarTable = `
+    CREATE TABLE IF NOT EXISTS workout_calendar (
+      log_id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      log_date DATE NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY unique_log (user_id, log_date),
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `;
 
@@ -168,10 +183,22 @@ con.connect((err) => {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   ];
 
-  // สั่ง Query สร้างตารางทั้งหมด
+  // สั่ง Query สร้างตาราง users
   con.query(createUsersTable, (err) => {
-    if (err) console.error("สร้างตาราง users ไม่สำเร็จ:", err.message);
-    else console.log("ตาราง users พร้อมใช้งาน");
+    if (err) {
+      console.error("สร้างตาราง users ไม่สำเร็จ:", err.message);
+    } else {
+      console.log("ตาราง users พร้อมใช้งาน");
+      // สั่ง ALTER TABLE เผื่อเครื่องเพื่อนหรือเครื่องคุณที่มีตาราง users อยู่แล้ว แต่ยังไม่มีคอลัมน์ใหม่
+      const alterUsers = "ALTER TABLE users ADD COLUMN name_tag VARCHAR(50) DEFAULT NULL, ADD COLUMN location VARCHAR(100) DEFAULT NULL";
+      con.query(alterUsers, () => { /* ปล่อยผ่านเงียบๆ กรณีที่คอลัมน์มีอยู่แล้ว */ });
+    }
+  });
+
+  // สั่งสร้างตารางปฏิทิน
+  con.query(createWorkoutCalendarTable, (err) => {
+    if (err) console.error("สร้างตาราง workout_calendar ไม่สำเร็จ:", err.message);
+    else console.log("ตาราง workout_calendar พร้อมใช้งาน");
   });
 
   createFeedTables.forEach((sqlQuery) => {
@@ -193,7 +220,7 @@ con.connect((err) => {
   });
   console.log("ตาราง gyms, friends, chat_messages และ notifications พร้อมใช้งาน");
 
-  // เพิ่มข้อมูลยิมตัวอย่างแถวบางมดอัตโนมัติ (ถ้าตาราง gyms ยังว่างอยู่)
+  // เพิ่มข้อมูลยิมตัวอย่างอัตโนมัติ
   con.query("SELECT COUNT(*) AS count FROM gyms", (err, rows) => {
     if (!err && rows[0].count === 0) {
       const seedGyms = `
@@ -438,12 +465,12 @@ app.post("/posts/:id/comments", async (req, res) => {
 
 // ==================== API ระบบโปรไฟล์ (Profile) ====================
 
-// 12. ดึงข้อมูลโปรไฟล์ของตัวเอง
+// 12. ดึงข้อมูลโปรไฟล์ของตัวเอง (เพิ่ม NameTag และ Location)
 app.get("/profile", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ access: false, message: "Unauthorized" });
   try {
     const sql = mysql.format(
-      "SELECT username, email, bio, avatar_url, theme_mode FROM users WHERE user_id = ?",
+      "SELECT username, name_tag, location, email, bio, avatar_url, theme_mode FROM users WHERE user_id = ?",
       [req.session.user.user_id]
     );
     const rows = await queryDB(sql);
@@ -456,17 +483,17 @@ app.get("/profile", async (req, res) => {
   }
 });
 
-// 13. อัปเดตข้อมูลโปรไฟล์ (ชื่อ และ Bio)
+// 13. อัปเดตข้อมูลโปรไฟล์ (รวม NameTag และ Location)
 app.post("/profile/update", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ access: false, message: "Unauthorized" });
   try {
-    const { username, bio } = req.body;
+    const { username, bio, name_tag, location } = req.body;
 
     if (!username || !username.trim()) return res.status(400).json({ access: false, message: "กรุณากรอกชื่อผู้ใช้" });
 
     const sql = mysql.format(
-      "UPDATE users SET username = ?, bio = ? WHERE user_id = ?",
-      [username.trim(), bio || null, req.session.user.user_id]
+      "UPDATE users SET username = ?, bio = ?, name_tag = ?, location = ? WHERE user_id = ?",
+      [username.trim(), bio || null, name_tag || null, location || null, req.session.user.user_id]
     );
     await queryDB(sql);
 
@@ -475,6 +502,61 @@ app.post("/profile/update", async (req, res) => {
   } catch (e) {
     if (e.code === "ER_DUP_ENTRY") return res.status(409).json({ access: false, message: "ชื่อผู้ใช้นี้มีคนใช้แล้ว" });
     res.status(500).json({ access: false, message: "อัปเดตโปรไฟล์ไม่สำเร็จ" });
+  }
+});
+
+// ==================== API ระบบ Workout Calendar ====================
+
+// ดึงข้อมูลวันที่ออกกำลังกายในเดือนนั้นๆ
+app.get("/workout-calendar/:year/:month", async (req, res) => {
+  if (!req.session.user) return res.status(401).json({ access: false });
+  try {
+    const { year, month } = req.params;
+    // ค้นหาวันที่ในเดือนที่เลือก
+    const startDate = `${year}-${month.padStart(2, '0')}-01`;
+    const endDate = `${year}-${month.padStart(2, '0')}-31`;
+
+    const sql = mysql.format(
+      "SELECT log_date FROM workout_calendar WHERE user_id = ? AND log_date BETWEEN ? AND ?",
+      [req.session.user.user_id, startDate, endDate]
+    );
+    const logs = await queryDB(sql);
+    
+    // แปลงข้อมูลให้อยู่ในรูปแบบ Array ของวันที่
+    const activeDates = logs.map(log => {
+      const d = new Date(log.log_date);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().split('T')[0];
+    });
+    
+    res.json({ access: true, activeDates });
+  } catch (e) {
+    res.status(500).json({ access: false });
+  }
+});
+
+// กดติ๊กเพื่อเพิ่ม/ลบ วันที่ออกกำลังกาย (Toggle)
+app.post("/workout-calendar/toggle", async (req, res) => {
+  if (!req.session.user) return res.status(401).json({ access: false });
+  try {
+    const { date } = req.body;
+    const userId = req.session.user.user_id;
+
+    // เช็คว่ามีข้อมูลของวันนี้หรือยัง
+    const checkSql = mysql.format("SELECT * FROM workout_calendar WHERE user_id = ? AND log_date = ?", [userId, date]);
+    const existing = await queryDB(checkSql);
+
+    let status = "added";
+    if (existing.length > 0) {
+      await queryDB(mysql.format("DELETE FROM workout_calendar WHERE user_id = ? AND log_date = ?", [userId, date]));
+      status = "removed";
+    } else {
+      await queryDB(mysql.format("INSERT INTO workout_calendar (user_id, log_date) VALUES (?, ?)", [userId, date]));
+    }
+    
+    res.json({ access: true, status });
+  } catch (e) {
+    res.status(500).json({ access: false, message: "เกิดข้อผิดพลาด" });
   }
 });
 
@@ -543,7 +625,7 @@ app.patch("/workout-notes/:id/pin", async (req, res) => {
   }
 });
 
-// 18. ลบบันทึกตารางฝึก
+// 18. ลบบบันทึกตารางฝึก
 app.delete("/workout-notes/:id", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ access: false, message: "Unauthorized" });
   try {

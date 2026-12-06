@@ -18,7 +18,7 @@
     <script src="/js/notifications.js"></script>
   </head>
   <body>
-    <!-- ==================== 1. TOP NAVBAR (จาก Homepage) ==================== -->
+    <!-- ==================== 1. TOP NAVBAR ==================== -->
     <header class="topbar">
       <a href="homepage.html" class="brand">
         <img
@@ -63,7 +63,7 @@
           />
         </button>
 
-        <!-- ==================== NOTIFICATION BUTTON & DROPDOWN ==================== -->
+        <!-- ==================== NOTIFICATION BUTTON ==================== -->
         <div class="notif-wrapper" id="notif-wrapper">
           <button
             type="button"
@@ -136,7 +136,7 @@
     </header>
 
     <div class="page-wrapper">
-      <!-- ==================== 2. LEFT SIDEBAR (จาก Homepage) ==================== -->
+      <!-- ==================== 2. LEFT SIDEBAR ==================== -->
       <aside class="sidebar-left">
         <nav class="nav-menu">
           <a href="/public/_page/homepage.html" class="nav-item">
@@ -159,7 +159,6 @@
             <img src="/public/images/Icon-Map.png" alt="Gym Map" class="icon" />
             <span>Gym Map</span>
           </a>
-          <!-- แถบสีส้ม (Active) อยู่ที่ปุ่ม My Profile -->
           <a href="/public/_page/profile.html" class="nav-item active">
             <img
               src="/public/images/Icon-Profile.png"
@@ -194,18 +193,17 @@
         </div>
       </aside>
 
-      <!-- ==================== 3. CENTER CONTENT (หน้า Profile ของคุณ) ==================== -->
+      <!-- ==================== 3. CENTER CONTENT ==================== -->
       <main class="profile-main-column">
-        <!-- ส่วนหัวโปรไฟล์ (Cover & Avatar) -->
+        <!-- ส่วนหัวโปรไฟล์ -->
         <section class="card profile-header-card">
           <div class="cover-banner"></div>
 
           <div class="profile-info-section">
             <div class="profile-avatar-wrapper">
-              <!-- แก้ลิงก์รูปภาพของคุณตรงนี้ -->
               <img
                 id="profileAvatar"
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+                src="/public/images/Profile.jpg"
                 alt="Profile"
                 class="profile-avatar-img"
               />
@@ -214,16 +212,13 @@
 
             <div class="name-edit-row">
               <div class="name-col">
-                <h1 id="profileDisplayName">lavidchawan</h1>
-                <p id="profileNameTag" class="text-muted">@chawan</p>
+                <h1 id="profileDisplayName">Name</h1>
+                <p id="profileNameTag" class="text-muted">@nametag</p>
                 <div class="location-email">
-                  <span class="meta-info"
-                    >📍 <span id="profileLocation">Bangkok, TH</span></span
-                  >
-                  <span class="meta-info">✉️ chang.fit@gmail.com</span>
+                  <span class="meta-info">📍 <span id="profileLocation">Location</span></span>
                 </div>
               </div>
-              <button type="button" id="btnEditProfile" class="btn-outline">
+              <button type="button" id="btnEditProfile" class="btn-outline" onclick="openEditModal()">
                 ✏️ Edit Profile
               </button>
             </div>
@@ -254,44 +249,98 @@
 
         <!-- ส่วนแสดง Note และ กิจกรรม -->
         <div class="profile-bottom-grid">
-          <!-- การ์ด Workout Note -->
+          
+          <!-- ฝั่งซ้าย: Workout Note -->
           <section class="card profile-widget-card">
             <div class="widget-header">
               <h3 class="widget-title">
                 <span class="text-accent">📋</span> Workout Note
               </h3>
-              <button class="btn-outline-small">View All</button>
+              <a href="../_page/workoutnote.html" class="btn-outline-small" style="text-decoration: none;">View All</a>
             </div>
-
-            <div class="note-card-mini">
-              <div class="note-header-mini">
-                <span class="text-muted">Nov 22,2026</span>
-                <span class="text-muted">...</span>
-              </div>
-              <h4>Leg Day</h4>
-              <p class="text-muted">
-                วันนี้เล่นขาขวา ขาซ้ายพรุ่งนี้<br />ขาหน้าก็สัปดาห์หน้า
-              </p>
+            <!-- เนื้อหา Note จะถูก JS แทรกเข้ามาที่นี่ -->
+            <div class="note-card-mini" id="note-container">
+               <p class="text-muted">กำลังโหลด...</p>
             </div>
           </section>
 
-          <!-- การ์ด Activity -->
-          <section class="card profile-widget-card">
-            <div class="widget-header">
-              <h3 class="widget-title">
+          <!-- ฝั่งขวา: Workout Activity (Calendar) -->
+          <div class="workout-activity-card">
+            <div class="calendar-header">
+              <h3 style="margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
                 <span class="text-accent">🔥</span> Workout Activity
               </h3>
               <div class="calendar-nav">
-                <span class="text-muted">Nov 2026</span>
-                <span class="nav-arrows">◀ ▶</span>
+                <span id="cal-month-year" style="font-size: 13px; color: var(--text-muted); margin-right: 10px;">Nov 2026</span>
+                <div class="nav-buttons">
+                  <button onclick="changeMonth(-1)">◀</button>
+                  <button onclick="changeMonth(1)">▶</button>
+                </div>
               </div>
             </div>
-            <!-- ตัว Calendar หรือเนื้อหาอื่นๆ ตรงนี้ -->
-          </section>
+            
+            <div class="calendar-days-label">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            
+            <div id="calendar-grid" class="calendar-grid">
+              <!-- วันที่จะถูกสร้างจาก JavaScript -->
+            </div>
+            
+            <p class="calendar-footer">Click a date to track your workout</p>
+          </div>
+          
         </div>
       </main>
-
     </div>
+
+    <!-- ==================== 4. EDIT PROFILE MODAL ==================== -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit your profile</h3>
+          <button onclick="closeEditModal()" class="close-btn">✕</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="form-inputs">
+            <div class="form-group">
+              <label>Display Name</label>
+              <input type="text" id="edit-display-name">
+            </div>
+            <div class="form-group">
+              <label>NameTag</label>
+              <input type="text" id="edit-name-tag" placeholder="@username">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="edit-location" placeholder="Bangkok, TH">
+            </div>
+          </div>
+          
+          <!-- ส่วนแสดง Preview ฝั่งขวา -->
+          <div class="profile-preview">
+            <span class="preview-label">Preview</span>
+            <div class="preview-avatar">
+              <!-- ใส่ path รูป default ให้ตรงกับโปรเจกต์คุณ -->
+              <img src="/public/images/Profile.jpg" id="preview-img" alt="Avatar" style="background: #555;">
+              <div class="edit-icon-badge">✏️</div>
+            </div>
+            <strong id="preview-name" class="preview-name">Name</strong>
+            <span id="preview-tag" class="preview-tag">@tag</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <span class="last-update">Last update : Today</span>
+          <div class="modal-actions">
+            <button onclick="closeEditModal()" class="cancel-btn">Cancel</button>
+            <button onclick="saveProfile()" class="save-btn">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="/js/theme.js"></script>
     <script src="/js/profile.js"></script>
   </body>

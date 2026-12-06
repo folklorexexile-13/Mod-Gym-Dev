@@ -1,13 +1,18 @@
 /* ==================== PROFILE PAGE SPECIFIC STYLES ==================== */
-/* ตัวแปรสีเพิ่มเติมเฉพาะหน้า Profile (ถ้ามี) */
 :root {
   --brand-orange-dark: #8C4A2B;
+  --bg-card: #1E1E1E;
+  --bg-input: #2A2A2A;
+  --border-color: #333333;
+  --text-main: #FFFFFF;
+  --text-muted: #A0A0A0;
+  --accent: #FF6B35;
 }
 
 /* --- เลย์เอาต์หลักของ Profile --- */
 .profile-main-column {
   width: 100%;
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 28px 24px 60px;
   display: flex;
@@ -15,9 +20,16 @@
   gap: 24px;
 }
 
+/* คลาสพื้นฐานสำหรับกล่องการ์ด */
+.card {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
 /* --- ส่วนหัว (Cover & Avatar) --- */
 .profile-header-card {
-  padding: 0; /* ลบ padding เพื่อให้แบนเนอร์ชิดขอบ */
+  padding: 0;
   overflow: hidden;
 }
 
@@ -63,15 +75,16 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-top: -50px; /* ดึงข้อความและปุ่มขึ้นไปให้พอดีกับรูป */
+  margin-top: -50px;
   margin-bottom: 24px;
-  padding-left: 132px; /* เว้นที่ว่างให้รูปโปรไฟล์ */
+  padding-left: 132px;
 }
 
 .name-col h1 {
   font-size: 24px;
   font-weight: 700;
   margin-bottom: 2px;
+  color: var(--text-main);
 }
 
 .location-email {
@@ -96,11 +109,18 @@
   color: var(--text-main);
   font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-outline:hover {
   background-color: rgba(255, 255, 255, 0.1);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 0 0 24px 0;
 }
 
 /* --- ส่วนสถิติ (Stats) --- */
@@ -121,11 +141,15 @@
 .stat-num {
   font-size: 30px;
   font-weight: 700;
+  color: var(--text-main);
 }
 
 .text-accent {
-  font-size: 18px;
   color: var(--accent);
+}
+
+.stat-num .text-accent {
+  font-size: 18px;
   margin-left: 2px;
 }
 
@@ -163,6 +187,7 @@
   gap: 10px;
   font-size: 16px;
   font-weight: 600;
+  color: var(--text-main);
 }
 
 .btn-outline-small {
@@ -170,33 +195,308 @@
   background-color: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--text-main);
   font-size: 12px;
   font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .note-card-mini {
-  background-color: var(--bg-main);
+  background-color: var(--bg-input);
   border-radius: 12px;
   padding: 16px;
   border: 1px solid var(--border-color);
 }
 
-.note-header-mini {
+/* ==================== WORKOUT CALENDAR ==================== */
+.workout-activity-card {
+  background-color: var(--bg-card); 
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-header {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 12px;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
-.calendar-nav {
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-buttons button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 16px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.nav-buttons button:hover {
+  transform: scale(1.2);
+}
+
+.calendar-days-label {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
   gap: 8px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.calendar-days-label span {
+  color: var(--text-muted);
   font-size: 12px;
 }
 
-/* ==================== RESPONSIVE FOR PROFILE ==================== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.cal-day {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.cal-day:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--text-main);
+}
+
+.cal-day.active {
+  background-color: var(--accent);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+}
+
+.cal-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-footer {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 20px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+/* ==================== EDIT PROFILE MODAL ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-content {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 12px;
+  width: 500px;
+  max-width: 90%; 
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  border: 1px solid var(--border-color);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.close-btn {
+  background: none; 
+  border: none; 
+  color: var(--text-muted); 
+  cursor: pointer; 
+  font-size: 20px;
+}
+
+.close-btn:hover { 
+  color: var(--text-main); 
+}
+
+.modal-body {
+  display: flex;
+  gap: 30px;
+}
+
+.form-inputs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.profile-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+}
+
+.preview-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.preview-avatar {
+  position: relative;
+  width: 90px; 
+  height: 90px;
+  margin-bottom: 12px;
+}
+
+.preview-avatar img {
+  width: 100%; 
+  height: 100%; 
+  border-radius: 50%; 
+  object-fit: cover; 
+  border: 2px solid var(--bg-input);
+}
+
+.edit-icon-badge {
+  position: absolute;
+  bottom: 0; right: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 50%; 
+  width: 28px; 
+  height: 28px; 
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; 
+  cursor: pointer;
+}
+
+.preview-name { 
+  font-weight: 700; 
+  font-size: 16px; 
+  text-align: center; 
+}
+
+.preview-tag { 
+  color: var(--text-muted); 
+  font-size: 13px; 
+  text-align: center; 
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.last-update {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.save-btn {
+  background: var(--accent); 
+  color: white; 
+  border: none; 
+  padding: 8px 24px; 
+  border-radius: 20px; 
+  cursor: pointer; 
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cancel-btn {
+  background: transparent; 
+  color: var(--text-muted); 
+  border: none; 
+  padding: 8px 16px; 
+  cursor: pointer;
+  border-radius: 20px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.cancel-btn:hover { 
+  color: var(--text-main); 
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* ==================== RESPONSIVE ==================== */
 @media (max-width: 900px) {
   .name-edit-row {
     flex-direction: column;
