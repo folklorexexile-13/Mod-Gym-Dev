@@ -38,7 +38,7 @@ async function checkAuthSession() {
     }
 }
 
-// ==========================================================
+/// ==========================================================
 // ==================== 2. โหลดข้อมูลมาแสดง ====================
 // ==========================================================
 async function loadProfileData() {
@@ -75,11 +75,17 @@ async function loadProfileData() {
             const elAvatar = document.getElementById('profileAvatar');
             const elWeight = document.getElementById('profileWeight');
             const elHeight = document.getElementById('profileHeight');
+            
+            // เพิ่มตัวแปรสำหรับอ้างอิงรูปโปรไฟล์มุมขวาบน (Topbar)
+            const elTopbarAvatar = document.getElementById('topbarAvatar');
 
             if (elName) elName.innerText = currentProfileData.displayName;
             if (elTag) elTag.innerText = currentProfileData.nameTag;
             if (elLocation) elLocation.innerText = currentProfileData.location;
             if (elAvatar) elAvatar.src = currentProfileData.avatar;
+            
+            // สั่งอัปเดตรูปมุมขวาบนให้เป็นรูปเดียวกันเสมอ
+            if (elTopbarAvatar) elTopbarAvatar.src = currentProfileData.avatar;
             
             // ถ้าหน้าเว็บมีจุดแสดงน้ำหนัก/ส่วนสูง ก็จะอัปเดตให้ด้วย
             if (elWeight) elWeight.innerText = currentProfileData.weight;

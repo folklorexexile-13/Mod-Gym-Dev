@@ -131,7 +131,19 @@
           href="profile.html"
           class="avatar avatar-top"
           aria-label="My Profile"
-        ></a>
+        >
+          <img
+            id="topbarAvatar"
+            src="/public/images/Profile.png"
+            alt="Profile"
+            style="
+              width: 100%;
+              height: 100%;
+              border-radius: 50%;
+              object-fit: cover;
+            "
+          />
+        </a>
       </div>
     </header>
 
@@ -215,10 +227,17 @@
                 <h1 id="profileDisplayName">Name</h1>
                 <p id="profileNameTag" class="text-muted">@nametag</p>
                 <div class="location-email">
-                  <span class="meta-info">📍 <span id="profileLocation">Location</span></span>
+                  <span class="meta-info"
+                    >📍 <span id="profileLocation">Location</span></span
+                  >
                 </div>
               </div>
-              <button type="button" id="btnEditProfile" class="btn-outline" onclick="openEditModal()">
+              <button
+                type="button"
+                id="btnEditProfile"
+                class="btn-outline"
+                onclick="openEditModal()"
+              >
                 ✏️ Edit Profile
               </button>
             </div>
@@ -249,47 +268,67 @@
 
         <!-- ส่วนแสดง Note และ กิจกรรม -->
         <div class="profile-bottom-grid">
-          
           <!-- ฝั่งซ้าย: Workout Note -->
           <section class="card profile-widget-card">
             <div class="widget-header">
               <h3 class="widget-title">
                 <span class="text-accent">📋</span> Workout Note
               </h3>
-              <a href="../_page/workoutnote.html" class="btn-outline-small" style="text-decoration: none;">View All</a>
+              <a
+                href="../_page/workoutnote.html"
+                class="btn-outline-small"
+                style="text-decoration: none"
+                >View All</a
+              >
             </div>
             <!-- เนื้อหา Note จะถูก JS แทรกเข้ามาที่นี่ -->
             <div class="note-card-mini" id="note-container">
-               <p class="text-muted">กำลังโหลด...</p>
+              <p class="text-muted">กำลังโหลด...</p>
             </div>
           </section>
 
           <!-- ฝั่งขวา: Workout Activity (Calendar) -->
           <div class="workout-activity-card">
             <div class="calendar-header">
-              <h3 style="margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+              <h3
+                style="
+                  margin: 0;
+                  font-size: 16px;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                "
+              >
                 <span class="text-accent">🔥</span> Workout Activity
               </h3>
               <div class="calendar-nav">
-                <span id="cal-month-year" style="font-size: 13px; color: var(--text-muted); margin-right: 10px;">Nov 2026</span>
+                <span
+                  id="cal-month-year"
+                  style="
+                    font-size: 13px;
+                    color: var(--text-muted);
+                    margin-right: 10px;
+                  "
+                  >Nov 2026</span
+                >
                 <div class="nav-buttons">
                   <button onclick="changeMonth(-1)">◀</button>
                   <button onclick="changeMonth(1)">▶</button>
                 </div>
               </div>
             </div>
-            
+
             <div class="calendar-days-label">
-              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span
+              ><span>Thu</span><span>Fri</span><span>Sat</span>
             </div>
-            
+
             <div id="calendar-grid" class="calendar-grid">
               <!-- วันที่จะถูกสร้างจาก JavaScript -->
             </div>
-            
+
             <p class="calendar-footer">Click a date to track your workout</p>
           </div>
-          
         </div>
       </main>
     </div>
@@ -301,40 +340,52 @@
           <h3>Edit your profile</h3>
           <button onclick="closeEditModal()" class="close-btn">✕</button>
         </div>
-        
+
         <div class="modal-body">
           <div class="form-inputs">
             <div class="form-group">
               <label>Display Name</label>
-              <input type="text" id="edit-display-name">
+              <input type="text" id="edit-display-name" />
             </div>
             <div class="form-group">
               <label>NameTag</label>
-              <input type="text" id="edit-name-tag" placeholder="@username">
+              <input type="text" id="edit-name-tag" placeholder="@username" />
             </div>
             <div class="form-group">
               <label>Location</label>
-              <input type="text" id="edit-location" placeholder="Bangkok, TH">
+              <input type="text" id="edit-location" placeholder="Bangkok, TH" />
             </div>
           </div>
-          
-          <!-- ส่วนแสดง Preview ฝั่งขวา -->
+
+<!-- ส่วนแสดง Preview ฝั่งขวา -->
           <div class="profile-preview">
             <span class="preview-label">Preview</span>
-            <div class="preview-avatar">
+            
+            <!-- เพิ่ม onclick เพื่อเปิดหน้าต่างเลือกไฟล์ และเปลี่ยนเมาส์เป็นรูปนิ้วชี้ (cursor: pointer) -->
+            <div class="preview-avatar" onclick="document.getElementById('avatarFileInput').click()" style="cursor: pointer;">
               <!-- ใส่ path รูป default ให้ตรงกับโปรเจกต์คุณ -->
-              <img src="/public/images/Profile.jpg" id="preview-img" alt="Avatar" style="background: #555;">
+              <img
+                src="/public/images/Profile.jpg"
+                id="preview-img"
+                alt="Avatar"
+                style="background: #555"
+              />
               <div class="edit-icon-badge">✏️</div>
+              
+              <!-- แท็ก input สำหรับอัปโหลดไฟล์ (ซ่อนเอาไว้ไม่ให้เห็น) -->
+              <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
             </div>
+            
             <strong id="preview-name" class="preview-name">Name</strong>
             <span id="preview-tag" class="preview-tag">@tag</span>
           </div>
         </div>
-
         <div class="modal-footer">
           <span class="last-update">Last update : Today</span>
           <div class="modal-actions">
-            <button onclick="closeEditModal()" class="cancel-btn">Cancel</button>
+            <button onclick="closeEditModal()" class="cancel-btn">
+              Cancel
+            </button>
             <button onclick="saveProfile()" class="save-btn">Save</button>
           </div>
         </div>

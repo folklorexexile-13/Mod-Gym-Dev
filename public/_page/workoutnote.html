@@ -110,7 +110,7 @@
           href="../_page/profile.html"
           class="avatar avatar-top"
           aria-label="My Profile"
-        ></a>
+        ><img id="topbarAvatar" src="/public/images/Profile.png" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;"></a>
       </div>
     </header>
 
@@ -163,11 +163,7 @@
             id="logout-btn"
             class="nav-item logout-btn"
           >
-            <img
-              src="../images/Icon-Logout.png"
-              alt="Logout"
-              class="icon"
-            />
+            <img src="../images/Icon-Logout.png" alt="Logout" class="icon" />
             <span>Logout</span>
           </a>
         </div>
@@ -253,7 +249,7 @@
                   <div class="filter-chips" id="category-filter-chips">
                     <button
                       type="button"
-                      class="filter-chip active"  
+                      class="filter-chip active"
                       data-category="all"
                     >
                       All
@@ -343,11 +339,7 @@
             </li>
             <li class="friend-item">
               <div class="avatar-wrapper">
-                <img
-                  src="../images/user2.png"
-                  alt="folklore"
-                  class="avatar"
-                />
+                <img src="../images/user2.png" alt="folklore" class="avatar" />
                 <span class="online-dot"></span>
               </div>
               <div class="friend-info">
@@ -359,11 +351,7 @@
             </li>
             <li class="friend-item">
               <div class="avatar-wrapper">
-                <img
-                  src="../images/user3.png"
-                  alt="Chihuahua"
-                  class="avatar"
-                />
+                <img src="../images/user3.png" alt="Chihuahua" class="avatar" />
               </div>
               <div class="friend-info">
                 <span class="friend-name">CHIHUAHUA</span>
@@ -470,6 +458,7 @@
       </div>
     </div>
     <script src="/js/theme.js"></script>
+    <script src="/js/profile.js"></script>
     <script src="/js/workoutnote.js"></script>
     <script src="/js/notifications.js"></script>
   </body>
