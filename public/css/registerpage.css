@@ -157,9 +157,9 @@ body {
 }
 
 .feature-icon {
-    width: 28px;
-    height: 28px;
-    color: var(--brand-orange);
+    width: 38px;
+    height: 38px;
+    object-fit: contain; 
     margin-bottom: 8px;
 }
 
@@ -193,17 +193,6 @@ body {
     align-items: center;
 }
 
-.brand-badge {
-    width: 72px;
-    height: 54px;
-    background-color: var(--brand-orange);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    margin-bottom: 16px;
-}
 
 .brand-badge svg {
     width: 100%;
@@ -228,6 +217,12 @@ body {
 
 .register-form {
     width: 100%;
+}
+.brand-icon {
+    width: 90px;         
+    height: auto;        
+    object-fit: contain; 
+    display: block;
 }
 
 .form-row-2 {

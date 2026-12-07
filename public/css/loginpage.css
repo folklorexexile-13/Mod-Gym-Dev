@@ -60,29 +60,37 @@ body {
     background-color: #FFFFFF;
 }
 
+.brand-icon {
+    width: 90px;         
+    height: auto;        
+    object-fit: contain; 
+    display: block;
+}
+
+.brand-badge {
+    width: 76px;            
+    height: 76px;           
+    margin: 0 auto 16px;    
+    display: flex;
+    justify-content: center; 
+    align-items: center;      
+    padding: 0;              
+    background: transparent;  
+}
+
+.brand-badge-img {
+    width: 100%;         
+    height: 100%;          
+    object-fit: contain;      
+    display: block;
+}
+
 .form-wrapper {
     width: 100%;
     max-width: 390px;
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-.brand-badge {
-    width: 72px;
-    height: 54px;
-    background-color: var(--brand-orange);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    margin-bottom: 18px;
-}
-
-.brand-badge svg {
-    width: 100%;
-    height: 100%;
 }
 
 .welcome-title {
@@ -123,7 +131,7 @@ body {
 .label-icon {
     width: 14px;
     height: 14px;
-    color: var(--text-dark);
+    object-fit: contain; /* ป้องกันภาพจดหมายและกุญแจยืด */
 }
 
 .input-box {
@@ -160,22 +168,17 @@ body {
     right: 14px;
     background: none;
     border: none;
-    color: #9CA3AF;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 4px;
-    transition: color 0.2s;
 }
 
-.eye-btn:hover {
-    color: var(--text-dark);
-}
-
-.eye-btn svg {
+.eye-btn img {
     width: 18px;
     height: 18px;
+    object-fit: contain; /* ป้องกันภาพดวงตายืด */
 }
 
 .form-options {
@@ -297,11 +300,6 @@ body {
     flex-shrink: 0;
 }
 
-.brand-badge-lg svg {
-    width: 100%;
-    height: 100%;
-}
-
 .promo-brand-text {
     font-size: 46px;
     font-weight: 800;
@@ -358,9 +356,9 @@ body {
 }
 
 .feature-icon {
-    width: 28px;
-    height: 28px;
-    color: var(--brand-orange);
+    width: 38px;
+    height: 38px;
+    object-fit: contain; /* ป้องกันภาพยืด */
     margin-bottom: 8px;
 }
 
